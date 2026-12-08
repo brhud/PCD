@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b19">
+<title>NEBULA 9.5 · Productivity Workspace</title>
+<style>
+:root{
+ --bg:#080b19;--panel:#11182c;--panel2:#17213a;
+ --line:#ffffff16;--text:#edf1ff;--muted:#8996b8;
+ --blue:#718cff;--purple:#a477f5;--cyan:#5edcf5;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+ min-height:100vh;overflow-x:hidden
+}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;max-width:1500px;margin:auto;padding:18px}
+.topbar{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 17px;background:#11182cbb;
+ border:1px solid var(--line);border-radius:18px;
+ backdrop-filter:blur(18px);gap:12px
+}
+.logo{font-size:21px;font-weight:950;letter-spacing:3px}
+.logo span{color:var(--cyan)}
+.status{font-size:11px;color:var(--muted);margin-top:4px}
+.clock{text-align:right;font-size:19px;font-weight:800}
+.clock small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+.layout{display:grid;grid-template-columns:215px 1fr;gap:17px;margin-top:17px}
+.sidebar,.panel{
+ background:#11182cdd;border:1px solid var(--line);
+ border-radius:19px;backdrop-filter:blur(15px)
+}
+.sidebar{padding:14px;height:max-content;position:sticky;top:12px}
+.side-title{font-size:10px;color:var(--muted);padding:10px}
+.nav{
+ width:100%;border:0;background:transparent;color:#aebbd9;
+ padding:13px 12px;text-align:left;border-radius:11px;
+ margin:3px 0;cursor:pointer;font-size:13px
+}
+.nav.active,.nav:hover{background:#27345a;color:white}
+.nav span{margin-right:10px}
+.content{min-width:0}
+.page{display:none}
+.page.active{display:block}
+.hero{
+ min-height:190px;padding:27px;border-radius:20px;
+ background:radial-gradient(ellipse at 80% 30%,#5943a866,transparent 50%),
+ linear-gradient(115deg,#182344,#17132e);
+ border:1px solid #8a8aff30;position:relative;overflow:hidden
+}
+.hero h1{font-size:27px;margin:0 0 8px}
+.hero p{font-size:12px;color:#b0bddc;line-height:1.8}
+.hero-tag{font-size:10px;color:var(--cyan);letter-spacing:3px}
+.hero-orb{
+ position:absolute;width:160px;height:160px;border-radius:50%;
+ right:8%;top:15px;
+ background:radial-gradient(circle at 30% 28%,#d4dcff,#727cf2 27%,#30205e 68%,#10152b);
+ box-shadow:0 0 50px #6979ff66,0 0 100px #8654e044
+}
+.section-title{font-size:15px;font-weight:800;margin:23px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:17px;min-width:0
+}
+.card .label{font-size:11px;color:var(--muted)}
+.big{font-size:25px;font-weight:850;margin:9px 0}
+.small{font-size:11px;color:var(--muted)}
+.progress{height:7px;background:#29324a;border-radius:20px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:20px}
+.panel{padding:18px;margin-top:14px}
+button{font-family:inherit}
+.btn{
+ border:0;border-radius:10px;padding:10px 15px;
+ background:linear-gradient(110deg,#586fe2,#9659c9);
+ color:white;font-weight:750;cursor:pointer
+}
+.btn.secondary{background:#273451;border:1px solid var(--line)}
+.btn.danger{background:#793b58}
+input,textarea,select{
+ background:#0c1428;color:white;border:1px solid #ffffff20;
+ border-radius:10px;padding:12px;width:100%;font:inherit;outline:none
+}
+textarea{resize:vertical;min-height:85px}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{min-width:0}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task input{width:17px;height:17px}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.planet-area{
+ height:320px;position:relative;display:grid;place-items:center;
+ overflow:hidden;background:radial-gradient(ellipse,#242451 0%,#10172e 48%,#0b1020 80%);
+ border-radius:15px
+}
+.planet{
+ width:150px;height:150px;border-radius:50%;
+ background:radial-gradient(circle at 28% 25%,#d2c8ff,#796ce5 23%,#354b9b 55%,#111a46 80%);
+ box-shadow:inset -18px -15px 30px #060b20,0 0 55px #7677f866;
+ animation:float 5s ease-in-out infinite
+}
+.orbit{position:absolute;width:250px;height:90px;border:1px solid #8c9cff77;border-radius:50%;transform:rotate(-25deg)}
+.orbit.two{width:310px;height:120px;transform:rotate(30deg);border-color:#b47cff55}
+.satellite{position:absolute;width:10px;height:10px;background:#b8eaff;border-radius:50%;box-shadow:0 0 15px #8ceaff;top:25px;left:50%}
+@keyframes float{50%{transform:translateY(-9px)}}
+.log{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;color:#b8c5e2}
+.chatbox{height:390px;overflow:auto;padding:12px;background:#0b1121;border-radius:13px}
+.msg{padding:11px 13px;border-radius:13px;margin:9px 0;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}
+.msg.user{background:#293c70;margin-left:auto}
+.msg.ai{background:#1a2440;margin-right:auto}
+.chat-input{display:flex;gap:8px;margin-top:10px}
+.chat-input textarea{min-height:45px;max-height:110px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:12px}
+.timer{text-align:center;padding:24px}
+.timer-number{font-size:54px;font-weight:900;letter-spacing:3px}
+.note{background:#192440;border-radius:12px;padding:13px;margin:9px 0;white-space:pre-wrap}
+.footer{text-align:center;color:#586786;font-size:10px;padding:25px}
+@media(max-width:760px){
+ .app{padding:10px}
+ .layout{grid-template-columns:1fr}
+ .sidebar{position:static;display:flex;overflow-x:auto;padding:7px;gap:4px}
+ .side-title{display:none}
+ .nav{white-space:nowrap;width:auto;flex-shrink:0;padding:10px}
+ .nav span{margin-right:4px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero-orb{width:110px;height:110px;right:4%;top:35px}
+ .hero{padding:20px;min-height:170px}
+ .hero h1{font-size:22px;max-width:65%}
+ .clock{font-size:15px}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+
+/* ===== NEBULA 7.0 visual system ===== */
+:root{--bg:#070a16;--panel:#10182b;--panel2:#17223b;--line:#ffffff18;--text:#eef2ff;--muted:#93a1c2;--blue:#7892ff;--purple:#ad82ff;--cyan:#66e4f7;--good:#62dfb0;--danger:#ff819d}
+body{background:radial-gradient(ellipse at 15% 0%,#18234a55,transparent 38%),radial-gradient(ellipse at 90% 80%,#37205a33,transparent 35%),var(--bg);letter-spacing:.1px}
+.app{max-width:1540px;padding:20px}
+.topbar{background:linear-gradient(120deg,#121c34eF,#101528eF);border-color:#9aaeff25;box-shadow:0 12px 40px #0003}
+.logo{letter-spacing:4px}.logo span{font-size:13px;letter-spacing:1px}
+.status{letter-spacing:1.7px}
+.sidebar{background:#0e172bdc;border-color:#9aaeff20;box-shadow:0 12px 40px #0002}
+.nav{transition:background .2s,color .2s,transform .2s;border:1px solid transparent}
+.nav:hover{transform:translateX(2px)}
+.nav.active{background:linear-gradient(100deg,#536fe43d,#9a69d52b);border-color:#9baaff30;box-shadow:inset 3px 0 var(--cyan);color:#fff}
+.hero{box-shadow:inset 0 1px #ffffff12,0 18px 50px #0002}
+.card,.panel{box-shadow:0 10px 28px #00000018;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#91a4ff42}
+.btn{transition:filter .2s,transform .2s,opacity .2s;box-shadow:0 5px 16px #5b6de52b}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+input:focus,textarea:focus,select:focus{border-color:#7f9aff;box-shadow:0 0 0 3px #718cff22}
+.section-title{letter-spacing:.4px}
+/* AI workspace */
+.ai-shell{padding:0;overflow:hidden;border-color:#91a8ff2c}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;background:linear-gradient(110deg,#1a2a4b,#211a3d);border-bottom:1px solid var(--line)}
+.ai-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.ai-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(140deg,#6e8cff,#a36be8);font-size:21px;box-shadow:0 0 24px #7e83ff55}
+.ai-title{font-weight:850;font-size:15px}.ai-subtitle{font-size:10px;color:#b1c0e3;margin-top:3px}
+.model-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #8eafff38;background:#0b142a88;border-radius:30px;padding:7px 10px;color:#dce7ff;font-size:10px;white-space:nowrap}
+.model-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);box-shadow:0 0 10px #8996b855}
+.ai-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px 15px;background:#0c1427}
+.ai-meta-item{padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#ffffff05;min-width:0}
+.ai-meta-label{font-size:9px;color:var(--muted)}.ai-meta-value{font-size:11px;font-weight:750;margin-top:5px;overflow-wrap:anywhere}
+.chatbox{height:min(54vh,540px);min-height:330px;border-radius:0;background:radial-gradient(ellipse at 50% 0%,#18234455,transparent 65%),#0a1121;padding:18px}
+.msg{max-width:min(84%,720px);padding:12px 15px;border:1px solid #ffffff0d;box-shadow:0 6px 18px #0002;font-size:13px}
+.msg.user{background:linear-gradient(130deg,#314c86,#3c3c7d);border-color:#9db4ff22;border-bottom-right-radius:5px}
+.msg.ai{background:linear-gradient(130deg,#1b2945,#20213e);border-color:#9eafff1c;border-bottom-left-radius:5px}
+.empty{max-width:440px;margin:24px auto;padding:25px 18px;border:1px solid #a5b5ff20;border-radius:18px;background:linear-gradient(145deg,#19274799,#1b183599);line-height:2}
+.empty strong{display:block;font-size:16px;color:#f2f4ff;margin-bottom:5px}
+.ai-compose{padding:14px 15px 15px;background:#10182b;border-top:1px solid var(--line)}
+.quick-prompts{display:flex;gap:7px;overflow-x:auto;padding:0 0 11px;scrollbar-width:thin}
+.quick-prompt{flex:0 0 auto;border:1px solid #9baeff2a;background:#182440;color:#cbd7f5;border-radius:20px;padding:7px 11px;font-size:10px;cursor:pointer}
+.quick-prompt:hover{background:#26375d;color:#fff}
+.chat-input{align-items:flex-end;margin:0;padding:7px;border:1px solid #8298ed40;background:#0a1224;border-radius:15px;gap:8px}
+.chat-input:focus-within{border-color:#849cff;box-shadow:0 0 0 3px #718cff20}
+.chat-input textarea{border:0;background:transparent;box-shadow:none;min-height:42px;max-height:130px;padding:10px 8px;font-size:13px}
+.chat-input textarea:focus{box-shadow:none}
+.send-btn{min-width:76px;height:42px;border-radius:11px}
+.ai-footnote{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;color:#7f8eaf;font-size:9px}.ai-foot-actions{display:flex;gap:10px;align-items:center}.ai-foot-actions select{width:auto;max-width:180px;padding:4px 7px;font-size:9px;border-radius:7px}
+.ai-info{padding:14px 16px;margin:13px 15px 15px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff04}
+.ai-info strong{font-size:11px}.ai-info p{font-size:10px;color:var(--muted);line-height:1.8;margin:6px 0 0}
+@media(max-width:760px){.app{padding:9px}.layout{gap:10px}.sidebar{border-radius:14px}.nav{font-size:11px;padding:10px 11px}.topbar{padding:11px 13px}.ai-head{padding:13px}.ai-meta{gap:6px;padding:9px}.ai-meta-item{padding:8px}.ai-meta-value{font-size:10px}.chatbox{height:52vh;min-height:300px;padding:12px}.msg{max-width:92%;font-size:12px}.ai-compose{padding:11px}.ai-info{margin:10px 11px 11px}}
+@media(max-width:420px){.model-pill{font-size:9px;padding:6px 8px}.ai-meta{grid-template-columns:1fr 1fr}.ai-meta-item:last-child{display:none}.ai-mark{width:35px;height:35px}.ai-title{font-size:13px}.send-btn{min-width:62px;padding:9px}.chatbox{min-height:280px}}
+
+
+/* ===== NEBULA 8.0 functional expansion ===== */
+.task-create{display:grid;grid-template-columns:minmax(150px,1fr) 150px 150px auto;gap:8px;align-items:center}
+.task-toolbar{display:grid;grid-template-columns:1fr 160px 160px;gap:8px;margin-top:12px}
+.task-summary{font-size:11px;color:var(--muted);padding:10px 2px 0}
+.task-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#ffffff04}
+.task-row.done{opacity:.65}.task-main{flex:1;min-width:0}.task-title{overflow-wrap:anywhere}.task-meta{font-size:10px;color:var(--muted);margin-top:5px}.priority{font-size:9px;border-radius:20px;padding:4px 7px;background:#ffffff10;color:#b9c8e8}.priority.high{background:#ff819d20;color:#ff9bb0}.priority.low{background:#62dfb018;color:#77e5bd}
+.task-actions{display:flex;gap:5px}.mini-btn,.icon-btn{border:1px solid var(--line);background:#263451;color:#dce6ff;border-radius:9px;padding:7px 9px;cursor:pointer}.mini-btn{font-size:10px}.note-actions{display:flex;gap:7px;flex-wrap:wrap}.note.pinned{border-color:#8fa7ff77;background:#202d4c}.note-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.pin-label{font-size:9px;color:var(--cyan)}
+.ai-head-actions{display:flex;align-items:center;gap:8px}.icon-btn{width:36px;height:36px;font-size:19px;padding:0}.text-btn{border:0;background:none;color:#9db5ff;font:inherit;cursor:pointer;padding:0}.stop-btn{height:42px}.msg-wrap{display:flex;flex-direction:column;max-width:min(88%,740px);margin:9px 0}.msg-wrap.user{margin-left:auto;align-items:flex-end}.msg-wrap.ai{margin-right:auto;align-items:flex-start}.msg-wrap .msg{max-width:100%;margin:0}.msg-actions{display:flex;gap:10px;padding:5px 5px 0;font-size:10px}.msg-actions button{border:0;background:none;color:#91a2c9;cursor:pointer;font-size:10px}.msg pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1d;padding:10px;border-radius:8px}.msg code{background:#080e1d;padding:2px 5px;border-radius:5px}.msg p{margin:4px 0}.focus-custom{max-width:360px;margin:18px auto 0;justify-content:center}.focus-custom input{max-width:90px}.focus-stats,.data-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.focus-stats div,.data-metrics div{display:flex;flex-direction:column;gap:4px;background:#ffffff07;border:1px solid var(--line);padding:12px;border-radius:11px}.focus-stats b,.data-metrics b{font-size:18px}.focus-stats span,.data-metrics span{font-size:10px;color:var(--muted)}.data-metrics{grid-template-columns:repeat(4,1fr)}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.settings-row select{max-width:180px}.settings-row input{flex:0 0 auto}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-card{margin-top:0}.tool-card textarea{min-height:110px;margin:10px 0}.tool-icon{font-size:23px;color:var(--cyan);margin-bottom:9px}.tool-stats{font-size:10px;color:var(--muted);margin:7px 0 12px}.calc-result{font-size:18px;font-weight:800;padding:13px 0;color:var(--cyan);overflow-wrap:anywhere}.tool-card .row>*{flex:1}.tool-card .row span{flex:0 0 auto}.tool-card button{margin-top:7px}
+body.reduced-motion *,body.reduced-motion *:before,body.reduced-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}body.compact .panel,body.compact .card{padding:12px}body.compact .section-title{margin:16px 0 9px}
+@media(max-width:760px){.task-create{grid-template-columns:1fr 1fr}.task-create input:first-child{grid-column:1/-1}.task-create button{min-height:42px}.task-toolbar{grid-template-columns:1fr 1fr}.task-toolbar input{grid-column:1/-1}.task-row{align-items:flex-start}.task-actions{flex-direction:column}.tool-grid{grid-template-columns:1fr}.data-metrics{grid-template-columns:repeat(2,1fr)}.focus-stats{gap:6px}.focus-stats div{padding:9px}.ai-head-actions{gap:5px}}
+@media(max-width:420px){.task-create{grid-template-columns:1fr}.task-create input:first-child{grid-column:auto}.task-toolbar{grid-template-columns:1fr}.task-toolbar input{grid-column:auto}.ai-head{align-items:flex-start}.model-pill{white-space:normal}}
+
+
+
+/* =====================================================
+   NEBULA 9.1 · STELLAR EDITION — visual rebuild
+   Pure CSS/vector atmosphere; no external assets required.
+   ===================================================== */
+:root{
+ --bg:#050713;--panel:#0d1426;--panel2:#121d35;--line:#a9c2ff20;
+ --text:#f2f5ff;--muted:#91a0c2;--blue:#86a7ff;--purple:#bd8cff;
+ --cyan:#75e8f2;--good:#75e0bc;--danger:#ff91ad;
+ --glass:rgba(13,20,39,.78);--glow:rgba(112,145,255,.18)
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 8% 8%,rgba(56,89,177,.20),transparent 34%),
+  radial-gradient(ellipse at 92% 18%,rgba(132,73,190,.17),transparent 31%),
+  radial-gradient(ellipse at 52% 100%,rgba(27,114,143,.10),transparent 42%),
+  linear-gradient(145deg,#050713 0%,#080d1d 48%,#080817 100%);
+ color:var(--text);letter-spacing:.12px
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.19;
+ background-image:linear-gradient(rgba(132,164,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(132,164,255,.055) 1px,transparent 1px);
+ background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 85%)
+}
+#stars{opacity:.82}
+.app{max-width:1600px;padding:22px 24px 36px}
+.topbar{
+ position:relative;overflow:hidden;padding:16px 20px;border-radius:22px;
+ background:linear-gradient(115deg,rgba(18,31,58,.94),rgba(15,19,42,.88) 58%,rgba(38,24,61,.84));
+ border:1px solid rgba(151,183,255,.25);box-shadow:0 16px 55px #0005,inset 0 1px #ffffff16;
+ backdrop-filter:blur(22px)
+}
+.topbar:after{content:"";position:absolute;width:260px;height:120px;right:14%;top:-90px;border-radius:50%;background:#789cff33;filter:blur(35px);pointer-events:none}
+.logo{font-size:23px;letter-spacing:4.5px;text-shadow:0 0 25px #8ba9ff50}
+.logo:before{content:"✦";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:12px;background:linear-gradient(145deg,#789cff,#9a6ce4);box-shadow:0 0 25px #8298ff55;color:white;font-size:17px;vertical-align:-3px}
+.logo span{font-size:11px;color:#a9baff;letter-spacing:2px;margin-left:4px}
+.status{font-size:9px;letter-spacing:2.3px;color:#9eafd3;margin:6px 0 0 45px}
+.clock{font-size:21px;letter-spacing:1px;text-shadow:0 0 18px #8ba9ff30}
+.clock small{letter-spacing:1px;color:#8f9fbe}
+.layout{grid-template-columns:226px minmax(0,1fr);gap:19px;margin-top:19px}
+.sidebar,.panel,.card{
+ background:linear-gradient(145deg,rgba(16,26,48,.88),rgba(10,17,34,.88));
+ border:1px solid rgba(148,174,239,.16);box-shadow:0 14px 38px #0003,inset 0 1px #ffffff08;
+ backdrop-filter:blur(18px)
+}
+.sidebar{padding:14px 12px;border-radius:21px;top:14px}
+.side-title{font-size:9px;letter-spacing:2px;color:#788bad;padding:10px 12px 13px}
+.nav{position:relative;display:flex;align-items:center;gap:10px;padding:12px 13px;margin:4px 0;border:1px solid transparent;border-radius:12px;color:#a9b8d8;font-size:12px;transition:all .22s ease}
+.nav span{display:inline-grid;place-items:center;width:25px;height:25px;margin:0;border-radius:8px;background:#ffffff08;color:#a9c4ff;font-size:15px}
+.nav:hover{transform:translateX(3px);background:#8baaff0c;border-color:#9db8ff22;color:#fff}
+.nav.active{background:linear-gradient(100deg,#567be733,#a06ee426);border-color:#9ab4ff35;box-shadow:inset 3px 0 #82e8f4,0 5px 18px #0002;color:#fff}
+.nav.active span{background:linear-gradient(145deg,#668df0,#9169d5);color:white;box-shadow:0 0 18px #7694ff50}
+.content{min-width:0}
+.section-title{display:flex;align-items:center;gap:10px;margin:25px 0 13px;font-size:14px;letter-spacing:.8px}
+.section-title:before{content:"";width:3px;height:17px;border-radius:4px;background:linear-gradient(#7ee8f1,#8c8dff);box-shadow:0 0 12px #80dff2aa}
+.section-title:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#8caaff26,transparent)}
+.hero{
+ min-height:205px;padding:31px 32px;border-radius:23px;isolation:isolate;
+ background:radial-gradient(ellipse at 78% 44%,#6b64ca35,transparent 35%),radial-gradient(ellipse at 35% 120%,#1a9ab033,transparent 50%),linear-gradient(112deg,#142443 0%,#171a3c 56%,#25183e 100%);
+ border:1px solid #9aaeff35;box-shadow:0 20px 55px #0004,inset 0 1px #ffffff19
+}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background-image:radial-gradient(#d9e7ff 1px,transparent 1px),radial-gradient(#9bbcff 1px,transparent 1px);background-size:47px 47px,83px 83px;background-position:0 0,21px 17px;mask-image:linear-gradient(90deg,transparent,black)}
+.hero:after{content:"";position:absolute;z-index:-1;width:330px;height:220px;right:0;bottom:-150px;border-radius:50%;background:#8d78ff24;filter:blur(30px)}
+.hero-tag{font-size:9px;letter-spacing:3.2px;color:#8ce8f4;font-weight:800}
+.hero h1{font-size:29px;letter-spacing:.5px;margin:13px 0 8px;text-shadow:0 5px 24px #0004}
+.hero p{font-size:12px;line-height:1.95;color:#c0cbe5;max-width:470px}
+.hero-orb{
+ width:178px;height:178px;right:8%;top:12px;border-radius:50%;
+ background:radial-gradient(circle at 31% 27%,#f0f3ff 0%,#aabaff 8%,#6678d8 24%,#41408f 48%,#242454 67%,#11172f 76%);
+ box-shadow:inset -17px -15px 35px #080b20c9,inset 7px 6px 18px #ffffff55,0 0 35px #7e8fff66,0 0 90px #8767e844;
+}
+.hero-orb:before{content:"";position:absolute;inset:-17px;border:1px solid #a6d9ff4d;border-radius:50%;transform:rotate(-24deg) scaleY(.38);box-shadow:0 0 18px #80c9ff33}
+.hero-orb:after{content:"";position:absolute;inset:-31px;border:1px solid #c1a8ff30;border-radius:50%;transform:rotate(28deg) scaleY(.28)}
+.grid{gap:13px}
+.card{border-radius:18px;padding:18px;transition:transform .24s,border-color .24s,box-shadow .24s;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;width:90px;height:90px;right:-42px;top:-48px;border-radius:50%;background:#8daaff10;filter:blur(4px)}
+.card:hover{transform:translateY(-3px);border-color:#93b3ff48;box-shadow:0 18px 38px #0004,0 0 22px #718cff0b}
+.card .label{font-size:10px;letter-spacing:.7px;color:#9baed0}
+.big{font-size:27px;letter-spacing:.2px;text-shadow:0 0 22px #8ba9ff25}
+.small{color:#899aba;line-height:1.65}
+.panel{padding:19px;border-radius:19px;margin-top:15px}
+.btn{border-radius:11px;padding:11px 16px;background:linear-gradient(115deg,#6488f0,#956ce0);box-shadow:0 7px 20px #5879df30,inset 0 1px #ffffff33;font-size:12px;letter-spacing:.2px}
+.btn.secondary{background:linear-gradient(135deg,#1d2c4a,#222542);border:1px solid #9cb5ff24;box-shadow:inset 0 1px #ffffff0b}
+.btn.danger{background:linear-gradient(120deg,#8b405f,#62334e)}
+input,textarea,select{background:rgba(6,13,28,.82);border:1px solid #9cb4ed27;border-radius:11px;color:#eef3ff;padding:12px;font-size:12px}
+input::placeholder,textarea::placeholder{color:#7182a5}
+input:focus,textarea:focus,select:focus{border-color:#83a7ff;box-shadow:0 0 0 3px #718cff1b,0 0 20px #718cff12}
+.progress{height:8px;background:#202d48;border:1px solid #ffffff0a}
+.progress div{background:linear-gradient(90deg,#65d9e9,#7894ff,#b17be9);box-shadow:0 0 14px #8b9aff70}
+.log{border:1px solid #9bb5ff18;background:#ffffff05;border-radius:11px;padding:10px 12px;color:#9fb0d2;font-size:11px;line-height:1.7}
+.task{border-color:#ffffff12}
+.task-row{background:linear-gradient(110deg,#ffffff06,#ffffff02);border-color:#9bb5ff1b;border-radius:13px}
+.priority{border:1px solid #ffffff12}
+.mini-btn,.icon-btn{background:linear-gradient(135deg,#1e2d4b,#242746);border-color:#9bb5ff25}
+.note.pinned{background:linear-gradient(120deg,#24375a,#252344);border-color:#90b3ff66}
+.planet-area{border-radius:17px;background:radial-gradient(ellipse at 50% 55%,#2e4e8a30,transparent 43%),linear-gradient(135deg,#0a1429,#11152d);border:1px solid #9bb5ff18}
+.planet{filter:drop-shadow(0 0 26px #759aff65)}
+.orbit{border-color:#8cb5ff66;box-shadow:0 0 16px #7e9fff22}
+.orbit.two{border-color:#b28aff42}
+.ai-shell{background:linear-gradient(145deg,#0c1427,#0a1020);border-color:#8faaff35}
+.ai-head{background:radial-gradient(ellipse at 0 0,#3e5c9a55,transparent 60%),linear-gradient(110deg,#15294a,#211b3e);padding:18px 20px}
+.ai-mark{border-radius:14px;background:linear-gradient(145deg,#69dbea,#6c83ef 52%,#a26ee0);box-shadow:0 0 27px #7b9bff66,inset 0 1px #ffffff66}
+.ai-meta{background:#091225;padding:13px 16px}
+.ai-meta-item{background:linear-gradient(135deg,#ffffff08,#ffffff02);border-color:#a1b9ff1b;border-radius:12px}
+.chatbox{background:radial-gradient(ellipse at 50% 0%,#31477b30,transparent 64%),linear-gradient(180deg,#081123,#0a1020);}
+.msg{border-radius:15px;line-height:1.75}
+.msg.user{background:linear-gradient(130deg,#34578f,#4a4384);border-color:#a8c4ff35}
+.msg.ai{background:linear-gradient(130deg,#182b48,#242442);border-color:#a9c1ff24}
+.empty{background:radial-gradient(ellipse at 50% 0%,#3c579044,transparent 70%),linear-gradient(145deg,#172947,#1a1937);border-color:#9db8ff35;box-shadow:0 15px 35px #0003}
+.ai-compose{background:#0e172b;border-color:#9bb5ff20}
+.chat-input{background:#080f20;border-color:#8ca9ff45}
+.quick-prompt{background:#172644;border-color:#91adff32;color:#d5e1ff}
+.ai-info{background:#ffffff05;border-color:#9bb5ff20}
+.timer{background:radial-gradient(ellipse at 50% 20%,#4d5ba333,transparent 52%),linear-gradient(145deg,#111d37,#101329)}
+.timer-number{font-variant-numeric:tabular-nums;text-shadow:0 0 35px #88a6ff55}
+.focus-stats div,.data-metrics div{background:linear-gradient(140deg,#ffffff0a,#ffffff03);border-color:#9bb5ff20}
+.settings-row{border-color:#9bb5ff18}
+.tool-icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#263d68,#332750);box-shadow:inset 0 1px #ffffff22,0 8px 20px #0002}
+.footer{color:#647696;letter-spacing:1px}
+/* Keep touch targets comfortable on phones. */
+@media(max-width:760px){
+ .app{padding:10px 10px 25px}.layout{grid-template-columns:minmax(0,1fr);gap:11px}
+ .sidebar{display:flex;gap:5px;overflow-x:auto;position:static;padding:8px;border-radius:15px;scrollbar-width:none}
+ .sidebar::-webkit-scrollbar{display:none}.nav{flex:0 0 auto;display:flex;gap:6px;padding:9px 10px;font-size:10px}
+ .nav span{width:21px;height:21px;font-size:13px}.hero{padding:22px;min-height:174px;border-radius:19px}
+ .hero h1{font-size:22px;max-width:68%}.hero p{max-width:65%;font-size:11px}.hero-orb{width:116px;height:116px;right:4%;top:29px}
+ .topbar{border-radius:17px}.logo{font-size:19px}.status{font-size:8px;letter-spacing:1.5px}
+ .panel{padding:14px;border-radius:16px}.card{padding:14px;border-radius:15px}
+ .section-title{margin:21px 0 11px;font-size:13px}
+}
+@media(max-width:420px){
+ .app{padding:8px}.topbar{padding:11px 12px}.logo{font-size:17px;letter-spacing:3px}.logo:before{width:29px;height:29px;margin-right:7px}
+ .clock{font-size:16px}.hero h1{font-size:20px}.hero-orb{width:94px;height:94px;top:37px;right:3%}
+ .grid{gap:9px}.card{padding:12px}.big{font-size:23px}.nav{font-size:9px;padding:8px}.nav span{width:19px;height:19px}
+}
+
+
+/* ===== NEBULA 9.1 · clean productivity interface ===== */
+:root{--bg:#0d111b;--panel:#151c29;--panel2:#1c2637;--line:#ffffff14;--text:#edf2fa;--muted:#9aa8bc;--blue:#668cff;--purple:#8b7cf6;--cyan:#74b8ff;--good:#55c99a;--danger:#f07d8d}
+body{background:#0d111b;letter-spacing:0}
+.app{max-width:1180px;padding:16px}
+.topbar{background:#151c29;border:1px solid #ffffff14;border-radius:14px;box-shadow:none;backdrop-filter:none}
+.logo{letter-spacing:1px;font-size:20px}.logo span{font-size:12px;letter-spacing:0;color:var(--muted)}
+.status{letter-spacing:0;font-size:11px}
+.layout{grid-template-columns:178px minmax(0,1fr);gap:14px;margin-top:14px}
+.sidebar,.panel{background:#151c29;border:1px solid #ffffff12;border-radius:14px;backdrop-filter:none;box-shadow:none}
+.sidebar{padding:10px;top:10px}
+.side-title{font-size:11px;padding:9px;color:#7f8da3}
+.nav{font-size:13px;padding:11px 10px;border-radius:9px;margin:2px 0;transition:background .15s}
+.nav:hover{transform:none;background:#202c40}
+.nav.active{background:#263a5b;border:1px solid #668cff35;box-shadow:none;color:#fff}
+.nav span{margin-right:8px}
+.section-title{font-size:15px;letter-spacing:0;margin:18px 0 10px}
+.panel{padding:16px;margin-top:12px}
+.card{background:#151c29;border:1px solid #ffffff12;border-radius:12px;box-shadow:none}
+.btn{background:#5279d9;box-shadow:none;border-radius:9px;transition:background .15s}
+.btn:hover{filter:brightness(1.08);transform:none}
+.btn.secondary{background:#222e41;border:1px solid #ffffff16}
+input,textarea,select{background:#0f1724;border-color:#ffffff1c;border-radius:9px}
+input:focus,textarea:focus,select:focus{border-color:#668cff;box-shadow:0 0 0 2px #668cff20}
+.task-row{background:#111925;border-radius:10px}
+.chatbox{background:#0f1724}
+.msg.user{background:#29436d}.msg.ai{background:#1b2738}
+.ai-head{background:#19263a}
+.ai-mark{background:#5279d9;box-shadow:none;border-radius:10px}
+.ai-meta{background:#111925}
+.ai-meta-item{background:#151e2c}
+.ai-compose{background:#151c29}
+.ai-info{background:#111925}
+.hero{background:#19263a;border:1px solid #ffffff12;box-shadow:none}
+.hero-orb,.planet-area,.orbit,.planet,.satellite{display:none!important}
+.footer{display:none}
+@media(max-width:760px){.app{padding:9px}.layout{grid-template-columns:1fr;gap:9px}.sidebar{position:static;display:flex;overflow-x:auto;gap:3px;padding:6px}.nav{white-space:nowrap;flex-shrink:0;padding:10px 11px}.side-title{display:none}.topbar{padding:11px 13px}}
+
+
+/* ===== NEBULA 9.2 · HOME WORKSPACE ===== */
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 22px;background:#19263a;border:1px solid #ffffff12;border-radius:14px}
+.home-welcome-main{min-width:0;flex:1}.home-clock-wrap{padding:10px 16px;border-left:1px solid #ffffff18;border-right:1px solid #ffffff18;text-align:center;min-width:190px}.home-clock{font-size:42px;font-weight:850;letter-spacing:2px;font-variant-numeric:tabular-nums;color:#eaf0ff}.home-clock-date{font-size:10px;color:var(--muted);margin-top:4px}.home-new-task{flex:0 0 auto}
+@media(max-width:760px){.home-clock-wrap{border:0;border-top:1px solid #ffffff18;border-bottom:1px solid #ffffff18;padding:10px 0;min-width:0;width:100%;text-align:left}.home-clock{font-size:35px}.home-welcome .home-new-task{width:100%}}
+.home-eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:700}
+.home-welcome h1{font-size:25px;margin:8px 0 5px}.home-welcome p{margin:0;color:var(--muted);font-size:12px}
+.home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.home-stat{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+.home-stat span,.home-stat small{display:block;color:var(--muted);font-size:11px}.home-stat strong{display:block;font-size:27px;margin:8px 0 5px;font-weight:800}
+.home-columns{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}.home-section{padding:16px;min-width:0}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.home-section-head h2{font-size:15px;margin:0 0 5px}.home-section-head p{font-size:11px;color:var(--muted);margin:0}
+.text-btn{background:none;border:0;color:var(--cyan);font-size:11px;cursor:pointer;white-space:nowrap;padding:7px}
+.home-preview{display:grid;gap:8px}.home-preview-row{display:flex;align-items:center;gap:9px;padding:10px;background:#0f1724;border:1px solid var(--line);border-radius:9px;min-width:0}
+.home-preview-row .preview-main{min-width:0;flex:1}.home-preview-row b{font-size:12px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-preview-row small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.home-check{width:17px;height:17px;accent-color:var(--good);flex:0 0 auto}.home-empty{padding:17px 10px;color:var(--muted);font-size:11px;text-align:center;background:#0f1724;border-radius:9px}
+.home-shortcut-title{margin:18px 2px 10px}.home-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.home-shortcut{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);cursor:pointer}
+.home-shortcut span{font-size:21px;color:var(--cyan)}.home-shortcut b{font-size:12px}.home-shortcut small{font-size:10px;color:var(--muted)}.home-shortcut:hover{border-color:#668cff88;background:var(--panel2)}
+@media(max-width:760px){.home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.home-columns{grid-template-columns:1fr}.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.home-welcome{padding:18px}.home-welcome h1{font-size:21px}}
+@media(max-width:420px){.home-welcome{align-items:flex-start;flex-direction:column}.home-welcome .btn{width:100%}.home-stat{padding:13px}.home-stat strong{font-size:24px}}
+
+/* ===== NEBULA 9.5 · LOCK-SCREEN STYLE HOME CLOCK ===== */
+.home-welcome{
+  position:relative;
+  min-height:300px;
+  padding:34px 22px 28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  text-align:center;
+  overflow:hidden;
+}
+.home-clock-wrap{
+  order:-1;
+  width:100%;
+  min-width:0;
+  padding:0;
+  border:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  text-align:center;
+}
+.home-clock-date{
+  order:-1;
+  margin:0 0 2px;
+  font-size:13px;
+  letter-spacing:1px;
+  color:#aab8cf;
+}
+.home-clock{
+  font-size:clamp(64px, 10vw, 92px);
+  line-height:1.04;
+  font-weight:650;
+  letter-spacing:1px;
+  font-variant-numeric:tabular-nums;
+  color:#f2f5ff;
+  text-shadow:0 4px 24px #8aaaff22;
+}
+.home-welcome-main{flex:0 0 auto;min-width:0}
+.home-eyebrow{font-size:10px;letter-spacing:2.5px}
+.home-welcome h1{font-size:22px;margin:7px 0 4px}
+.home-welcome p{font-size:12px}
+.home-new-task{flex:0 0 auto;margin-top:2px}
+@media(max-width:760px){
+  .home-welcome{
+    min-height:265px;
+    padding:30px 16px 22px;
+    gap:11px;
+  }
+  .home-clock-wrap{
+    width:100%;
+    border:0;
+    padding:0;
+    text-align:center;
+  }
+  .home-clock{font-size:clamp(58px, 15vw, 76px);letter-spacing:0}
+  .home-clock-date{font-size:12px}
+  .home-welcome-main{text-align:center}
+  .home-welcome h1{font-size:20px}
+  .home-welcome .home-new-task{width:auto;min-width:132px}
+}
+@media(max-width:380px){
+  .home-clock{font-size:56px}
+  .home-welcome{min-height:245px}
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+<header class="topbar">
+ <div>
+  <div class="logo">NEBULA<span> 9.5</span></div>
+  <div class="status">个人效率工具 · 本地自动保存</div>
+ </div>
+ <div class="clock"><div id="clock">00:00:00</div><small id="date"></small></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar" aria-label="主导航">
+ <div class="side-title">工作台</div>
+ <button class="nav active" data-page="home"><span>⌂</span> 首页</button>
+ <button class="nav" data-page="ai"><span>✦</span> 破晓晨冬</button>
+ <div class="side-title">功能</div>
+ <button class="nav" data-page="tasks"><span>☷</span> 任务</button>
+ <button class="nav" data-page="notes"><span>▤</span> 便签</button>
+ <button class="nav" data-page="focus"><span>◷</span> 专注计时</button>
+ <button class="nav" data-page="tools"><span>⌘</span> 实用工具</button>
+ <button class="nav" data-page="data"><span>⚙</span> 数据与设置</button>
+ <button class="nav" data-page="cloud"><span>☁</span> AI 连接诊断</button>
+</aside>
+
+<main class="content">
+
+<section class="page active" id="home">
+ <div class="home-welcome">
+  <div class="home-welcome-main"><div class="home-eyebrow">NEBULA WORKSPACE</div><h1 id="homeGreeting">欢迎回来</h1><p id="homeDateLine">今天也一步一步来。</p></div>
+  <div class="home-clock-wrap"><div id="homeClock" class="home-clock">00:00:00</div><div id="homeClockDate" class="home-clock-date">正在读取日期…</div></div>
+  <button class="btn home-new-task" onclick="go('tasks')">＋ 新建任务</button>
+ </div>
+ <div class="home-stats">
+  <div class="home-stat"><span>待完成任务</span><strong id="homePending">0</strong><small>保持进度，逐项完成</small></div>
+  <div class="home-stat"><span>今日到期</span><strong id="homeToday">0</strong><small>别忘了今天的安排</small></div>
+  <div class="home-stat"><span>已完成任务</span><strong id="homeDone">0</strong><small>每一步都算数</small></div>
+  <div class="home-stat"><span>便签记录</span><strong id="homeNotes">0</strong><small>想法随时记下来</small></div>
+ </div>
+ <div class="home-columns">
+  <section class="panel home-section"><div class="home-section-head"><div><h2>接下来要做</h2><p>优先关注未完成的事项</p></div><button class="text-btn" onclick="go('tasks')">全部任务 →</button></div><div id="homeTaskPreview" class="home-preview"></div></section>
+  <section class="panel home-section"><div class="home-section-head"><div><h2>最近便签</h2><p>快速回顾最近记录</p></div><button class="text-btn" onclick="go('notes')">查看全部 →</button></div><div id="homeNotePreview" class="home-preview"></div></section>
+ </div>
+ <div class="home-section-head home-shortcut-title"><div><h2>快捷入口</h2><p>常用功能，一键直达</p></div></div>
+ <div class="home-shortcuts">
+  <button class="home-shortcut" onclick="go('focus')"><span>◷</span><b>开始专注</b><small>进入专注计时</small></button>
+  <button class="home-shortcut" onclick="go('ai')"><span>✦</span><b>破晓晨冬</b><small>问问题、理思路</small></button>
+  <button class="home-shortcut" onclick="go('tools')"><span>⌘</span><b>实用工具</b><small>使用效率小工具</small></button>
+  <button class="home-shortcut" onclick="go('data')"><span>⚙</span><b>数据与设置</b><small>管理本地数据</small></button>
+ </div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="section-title">任务管理 / TASKS</div>
+ <div class="panel">
+  <div class="task-create">
+   <input id="taskInput" placeholder="输入新的任务……" maxlength="120">
+   <select id="taskPriority" aria-label="任务优先级"><option value="normal">普通优先级</option><option value="high">高优先级</option><option value="low">低优先级</option></select>
+   <input id="taskDue" type="date" aria-label="截止日期">
+   <button class="btn" onclick="addTask()">添加任务</button>
+  </div>
+  <div class="task-toolbar">
+   <input id="taskSearch" placeholder="搜索任务…" oninput="renderTasks()">
+   <select id="taskFilter" onchange="renderTasks()"><option value="all">全部任务</option><option value="active">未完成</option><option value="done">已完成</option><option value="today">今天到期</option></select>
+   <select id="taskSort" onchange="renderTasks()"><option value="created">最近添加</option><option value="priority">优先级</option><option value="due">截止日期</option></select>
+  </div>
+  <div class="task-summary" id="taskSummary"></div>
+  <div id="taskList" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section class="page" id="notes">
+ <div class="section-title">便签 / NOTES</div>
+ <div class="panel">
+  <textarea id="noteInput" placeholder="记录你的想法、灵感和计划……" maxlength="10000"></textarea>
+  <div class="row" style="flex-wrap:wrap;margin-top:9px"><button class="btn" id="noteSaveButton" onclick="addNote()">保存便签</button><button class="btn secondary" onclick="document.getElementById('noteInput').value='';editingNoteId=null;document.getElementById('noteSaveButton').textContent='保存便签'">清空编辑框</button></div>
+  <input id="noteSearch" placeholder="搜索便签内容…" oninput="renderNotes()" style="margin-top:14px">
+  <div id="noteSummary" class="small" style="margin-top:8px"></div>
+  <div id="noteList" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section class="page" id="focus">
+ <div class="section-title">专注计时 / FOCUS TIMER</div>
+ <div class="panel timer">
+  <div class="small">专注模式 · POMODORO</div>
+  <div class="timer-number" id="timer">25:00</div>
+  <div class="small" id="timerStatus">准备开始</div>
+  <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:20px">
+   <button class="btn" id="timerStart" onclick="toggleTimer()">开始专注</button>
+   <button class="btn secondary" onclick="resetTimer()">重置</button>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:18px;flex-wrap:wrap">
+   <button class="btn secondary" onclick="setTimer(25)">专注 25 分钟</button>
+   <button class="btn secondary" onclick="setTimer(5)">短休 5 分钟</button>
+   <button class="btn secondary" onclick="setTimer(15)">长休 15 分钟</button>
+  </div>
+  <div class="row focus-custom"><label for="customMinutes" class="small">自定义时长（分钟）</label><input id="customMinutes" type="number" min="1" max="180" value="30"><button class="btn secondary" onclick="applyCustomTimer()">应用</button></div>
+  <div class="focus-stats"><div><b id="focusSessions">0</b><span>完成轮数</span></div><div><b id="focusMinutes">0</b><span>累计专注分钟</span></div><div><b id="focusStreak">0</b><span>今日轮数</span></div></div>
+ </div>
+</section>
+
+<section class="page" id="ai">
+ <div class="section-title">破晓晨冬 / AI COMPANION</div>
+ <div class="panel ai-shell">
+  <div class="ai-head">
+   <div class="ai-brand">
+    <div class="ai-mark">✦</div>
+    <div><div class="ai-title">破晓晨冬</div><div class="ai-subtitle">在线对话</div></div>
+   </div>
+   <div class="ai-head-actions"><div class="model-pill"><span class="model-dot" id="aiModelDot"></span> GLM-4.7-Flash</div><button class="icon-btn" onclick="newAIChat()" title="新建对话">＋</button></div>
+  </div>
+  <div class="ai-meta">
+   <div class="ai-meta-item"><div class="ai-meta-label">当前模型</div><div class="ai-meta-value">GLM-4.7-Flash</div></div>
+   <div class="ai-meta-item"><div class="ai-meta-label">推理服务</div><div class="ai-meta-value">Cloudflare Workers AI</div></div>
+   <div class="ai-meta-item"><div class="ai-meta-label">连接状态</div><div class="ai-meta-value" id="aiStatus">等待连接</div></div>
+  </div>
+  <div class="chatbox" id="chatbox">
+   <div class="empty"><strong>✦ 破晓晨冬已就绪</strong>你好！我是 破晓晨冬。<br>你可以让我解释问题、整理计划，或一起探索新想法。</div>
+  </div>
+  <div class="ai-compose">
+   <div class="quick-prompts">
+    <button class="quick-prompt" onclick="useAIPrompt('帮我制定今天的计划')">✧ 制定今日计划</button>
+    <button class="quick-prompt" onclick="useAIPrompt('用简单易懂的方式解释一个复杂概念')">◇ 解释复杂概念</button>
+    <button class="quick-prompt" onclick="useAIPrompt('帮我分析一个想法，并提出改进建议')">⌘ 分析一个想法</button>
+   </div>
+   <div class="chat-input">
+    <textarea id="chatInput" rows="1" placeholder="发送消息给破晓晨冬……（Enter 发送，Shift + Enter 换行）"></textarea>
+    <button class="btn secondary stop-btn" id="stopButton" onclick="stopAI()" hidden>停止</button>
+    <button class="btn send-btn" id="sendButton" onclick="sendAI()">发送 ↗</button>
+   </div>
+   <div class="ai-footnote"><span id="aiLatency">流式输出已启用</span><span class="ai-foot-actions"><select id="chatHistorySelect" aria-label="历史对话" onchange="loadAIHistory(this.value)"><option value="">历史对话（0）</option></select><button class="text-btn" onclick="exportAIChat()">导出本次对话</button></span></div>
+  </div>
+  <div class="ai-info"><strong>模型与服务说明</strong><p>当前对话使用 GLM-4.7-Flash，通过 Cloudflare Workers AI 提供服务。模型由云端配置，页面不会伪装提供未接通的模型切换功能。回复采用流式传输，文字会逐段显示。</p></div>
+  <div style="padding:0 15px 15px;text-align:right"><button class="btn secondary" onclick="clearAI()">清空对话记录</button></div>
+ </div>
+</section>
+
+<section class="page" id="tools">
+ <div class="section-title">实用工具 / TOOLS</div>
+ <div class="grid tool-grid">
+  <div class="panel tool-card"><div class="tool-icon">⌗</div><strong>文本工具</strong><p class="small">统计字符、单词和行数，快速整理文本。</p><textarea id="textToolInput" placeholder="粘贴或输入文本…" oninput="updateTextStats()"></textarea><div class="tool-stats" id="textStats">0 字符 · 0 行</div><div class="row" style="flex-wrap:wrap"><button class="btn secondary" onclick="transformText('trim')">清理空行</button><button class="btn secondary" onclick="transformText('lines')">行首编号</button><button class="btn" onclick="copyTextTool()">复制文本</button></div></div>
+  <div class="panel tool-card"><div class="tool-icon">{ }</div><strong>JSON 检查器</strong><p class="small">格式化 JSON 并检查语法错误。</p><textarea id="jsonToolInput" placeholder='例如：{"name":"NEBULA","version":9}'></textarea><div class="tool-stats" id="jsonStatus">等待检查</div><div class="row" style="flex-wrap:wrap"><button class="btn" onclick="formatJSON()">格式化并检查</button><button class="btn secondary" onclick="copyJSON()">复制结果</button></div></div>
+  <div class="panel tool-card"><div class="tool-icon">◈</div><strong>计算器</strong><p class="small">支持括号、加减乘除、百分比和小数。仅计算数学表达式。</p><input id="calcInput" inputmode="decimal" placeholder="例如：(128 + 36) * 1.13" onkeydown="if(event.key==='Enter')calculate()"><div class="calc-result" id="calcResult">结果显示在这里</div><button class="btn" onclick="calculate()">计算</button></div>
+  <div class="panel tool-card"><div class="tool-icon">⇄</div><strong>单位换算</strong><p class="small">长度、质量和温度的常用单位换算。</p><div class="row"><input id="unitValue" type="number" value="1" step="any"><select id="unitType" onchange="updateUnitOptions()"><option value="length">长度</option><option value="weight">质量</option><option value="temperature">温度</option></select></div><div class="row" style="margin-top:8px"><select id="unitFrom"></select><span>→</span><select id="unitTo"></select></div><div class="calc-result" id="unitResult">1 公里 = 1000 米</div><button class="btn" onclick="convertUnit()">换算</button></div>
+ </div>
+ <div class="panel"><strong>快捷安全提醒</strong><p class="small" style="line-height:1.8">工具在本地浏览器运行，不会把输入的文本、JSON 或计算内容发送到 AI 服务。</p></div>
+</section>
+
+<section class="page" id="data">
+ <div class="section-title">数据与设置 / DATA & SETTINGS</div>
+ <div class="panel">
+  <strong>本地数据管理</strong>
+  <p class="small">任务、便签、经验和聊天记录保存在当前浏览器中。</p>
+  <div class="row" style="flex-wrap:wrap">
+   <button class="btn" onclick="exportData()">导出数据</button>
+   <button class="btn secondary" onclick="document.getElementById('importFile').click()">导入数据</button>
+   <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+  </div>
+  <div id="dataStatus" class="log">数据系统正常。</div>
+  <div class="data-metrics"><div><b id="dataTaskCount">0</b><span>任务</span></div><div><b id="dataNoteCount">0</b><span>便签</span></div><div><b id="dataChatCount">0</b><span>聊天消息</span></div><div><b id="dataStorage">—</b><span>本地存储</span></div></div>
+ </div>
+ <div class="panel">
+  <strong>系统信息</strong>
+  <div class="log">版本：NEBULA 9.1</div>
+  <div class="log">运行模式：本地网页</div>
+  <div class="log">数据存储：浏览器本地存储</div>
+  <div class="log">AI 服务：Cloudflare Worker / Workers AI</div>
+  <div class="log">云端诊断：连接诊断</div>
+ </div>
+ <div class="panel"><strong>外观与偏好</strong><div class="settings-row"><label for="accentSelect">强调色</label><select id="accentSelect" onchange="setAccent(this.value)"><option value="blue">星云蓝</option><option value="purple">极光紫</option><option value="cyan">量子青</option><option value="green">生态绿</option></select></div><div class="settings-row"><label for="motionToggle">减少动态效果</label><input id="motionToggle" type="checkbox" style="width:20px" onchange="setReducedMotion(this.checked)"></div><div class="settings-row"><label for="soundToggle">计时完成提示音</label><input id="soundToggle" type="checkbox" style="width:20px" onchange="setSound(this.checked)"></div><div class="settings-row"><label for="compactToggle">紧凑界面</label><input id="compactToggle" type="checkbox" style="width:20px" onchange="setCompact(this.checked)"></div></div>
+ <div class="panel"><strong>维护工具</strong><p class="small">清理操作无法撤销。建议先导出备份。</p><div class="row" style="flex-wrap:wrap"><button class="btn secondary" onclick="clearLogs()">清理动态日志</button><button class="btn danger" onclick="resetAllData()">重置本地数据</button></div></div>
+</section>
+
+
+<section class="page" id="cloud">
+ <div class="section-title">AI 连接诊断 / CONNECTION CHECK</div>
+ <div class="hero" style="min-height:145px">
+  <div class="hero-tag">NEBULA CLOUD LINK</div>
+  <h1 style="font-size:23px;max-width:75%">破晓晨冬云端连接</h1>
+  <p>检测 Cloudflare Worker 与 Workers AI 服务状态。Workers AI 使用服务端绑定，无需在页面填写模型 API Key。</p>
+ </div>
+ <div class="grid" style="margin-top:13px">
+  <div class="card"><div class="label">Worker 地址</div><div class="big" style="font-size:15px">已配置</div><div class="small">Cloudflare Worker</div></div>
+  <div class="card"><div class="label">模型服务</div><div class="big" style="font-size:15px">Workers AI</div><div class="small">服务端绑定 AI</div></div>
+  <div class="card"><div class="label">最近检测</div><div class="big" id="cloudLastStatus" style="font-size:15px">尚未检测</div><div class="small" id="cloudLastTime">等待手动检测</div></div>
+ </div>
+ <div class="panel">
+  <strong>连接诊断</strong>
+  <p class="small" style="line-height:1.8">运行一次真实请求，检查 Worker 是否可访问，以及 Workers AI 是否能正常返回内容。</p>
+  <div class="row" style="flex-wrap:wrap">
+   <button class="btn" id="cloudTestButton" onclick="testCloudConnection()">运行完整检测</button>
+   <button class="btn secondary" onclick="window.open('https://dash.cloudflare.com/','_blank')">打开 Cloudflare 控制台</button>
+  </div>
+  <div id="cloudResult" class="log" style="margin-top:14px">状态：尚未开始检测。</div>
+  <div id="cloudDetails" class="small" style="line-height:1.8;margin-top:8px">检测结果只显示在当前页面，不会保存任何密钥或管理令牌。</div>
+ </div>
+ <div class="panel">
+  <strong>密钥配置检查清单</strong>
+  <div class="task"><span>旧版 <b>GEMINI_API_KEY</b> Secret 已保留，但当前 Worker 不再调用它</span></div>
+  <div class="task"><span>Workers AI 通过 Cloudflare 的 AI 绑定调用，无需单独的模型密钥</span></div>
+  <div class="task"><span>修改 Worker 代码后，确认已部署最新版本</span></div>
+  <div class="task"><span>不要把任何 API Key 或管理 Token 放进 HTML、GitHub 或聊天记录</span></div>
+ </div>
+ <div class="panel">
+  <strong>管理边界</strong>
+  <p class="small" style="line-height:1.9;margin-bottom:0">当前版本提供安全的状态检测与故障提示，不会请求 Cloudflare 账户管理权限。以后若要在页面内执行部署或修改 Worker，需要单独搭建受保护的服务端管理代理，不能把 Cloudflare API Token 放进浏览器。</p>
+ </div>
+</section>
+
+</main>
+</div>
+
+</div>
+
+<script>
+// ===============================
+// NEBULA 6.0 核心配置
+// ===============================
+// Worker 地址已配置。Workers AI 通过 Cloudflare AI binding 调用。
+const API_URL="https://patient-bar-c355.mrdrre34.workers.dev/";
+
+// 本地数据
+const DB_KEY="nebula_v6_data";
+let db={tasks:[],notes:[],xp:0,logs:[],chat:[],chatHistory:[],focus:{sessions:0,minutes:0,days:{}}};
+let appSettings={accent:"blue",reducedMotion:false,sound:false,compact:false};
+try{const old=JSON.parse(localStorage.getItem(DB_KEY));if(old&&typeof old==="object")db={...db,...old};}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem("nebula_v8_settings"));if(saved)appSettings={...appSettings,...saved};}catch(e){}
+if(!Array.isArray(db.chatHistory))db.chatHistory=[];
+if(!db.focus||typeof db.focus!=="object")db.focus={sessions:0,minutes:0,days:{}};
+if(!db.focus.days)db.focus.days={};
+function save(){
+ try{localStorage.setItem(DB_KEY,JSON.stringify(db));document.getElementById("dataStatus").textContent="数据已自动保存 · "+new Date().toLocaleTimeString("zh-CN");}
+ catch(e){const el=document.getElementById("dataStatus");if(el)el.textContent="本地存储空间不足，请立即导出备份。";}
+ updateOverview();updateDataMetrics();renderHome();
+}
+
+function log(text){
+ db.logs.unshift({text,time:new Date().toLocaleString()});
+ db.logs=db.logs.slice(0,30);
+ save();
+ renderLogs();
+}
+
+function go(page){
+ const target=document.getElementById(page);if(!target)return;
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+ target.classList.add("active");
+ const nav=document.querySelector('.nav[data-page="'+page+'"]');if(nav)nav.classList.add("active");
+ if(page==="home")renderHome();
+}
+document.querySelectorAll(".nav").forEach(b=>{b.onclick=()=>go(b.dataset.page);});
+window.go=go;
+
+// 时钟
+function updateClock(){
+ const d=new Date();
+ const time=d.toLocaleTimeString("zh-CN",{hour12:false});
+ const dateText=d.toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+ const topClock=document.getElementById("clock"),topDate=document.getElementById("date");
+ const homeClock=document.getElementById("homeClock"),homeDate=document.getElementById("homeClockDate");
+ if(topClock)topClock.textContent=time;
+ if(topDate)topDate.textContent=dateText;
+ if(homeClock)homeClock.textContent=time;
+ if(homeDate)homeDate.textContent=dateText;
+}
+updateClock();setInterval(updateClock,1000);
+
+// 等级和经验
+function addXP(n){ /* 兼容旧版数据；新版不再使用经验系统 */ }
+function updateOverview(){ /* 新版不再显示游戏化总览 */ }
+function renderLogs(){ /* 保留旧日志数据兼容性，不显示装饰性动态 */ }
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// 首页工作台：所有数据直接读取现有本地任务与便签，不创建第二份数据
+function renderHome(){
+ const el=id=>document.getElementById(id);const tasks=Array.isArray(db.tasks)?db.tasks:[];const notes=Array.isArray(db.notes)?db.notes:[];
+ const now=new Date();const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ const pending=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done),todayTasks=pending.filter(t=>t.due===today);
+ const hour=now.getHours();const greeting=hour<6?"夜深了，注意休息":hour<12?"早上好，今天从容开始":hour<18?"下午好，继续稳步推进":"晚上好，整理一下今天的进度";
+ if(el("homeGreeting"))el("homeGreeting").textContent=greeting;
+ if(el("homeDateLine"))el("homeDateLine").textContent=now.toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"})+" · 今天也一步一步来。";
+ [["homePending",pending.length],["homeToday",todayTasks.length],["homeDone",done.length],["homeNotes",notes.length]].forEach(([id,v])=>{if(el(id))el(id).textContent=v;});
+ const taskBox=el("homeTaskPreview");if(taskBox){const list=pending.slice().sort((a,b)=>{if(a.due&&b.due)return a.due.localeCompare(b.due);if(a.due)return -1;if(b.due)return 1;const rank={high:0,normal:1,low:2};return (rank[a.priority]??1)-(rank[b.priority]??1);}).slice(0,5);
+ taskBox.innerHTML=list.length?list.map(t=>`<div class="home-preview-row"><input class="home-check" type="checkbox" aria-label="完成任务" onchange="toggleTask('${String(t.id).replace(/'/g,"\\'")}')"><div class="preview-main"><b>${escapeHTML(t.text||"未命名任务")}</b><small>${t.due?"截止："+escapeHTML(t.due):"未设置截止日期"} · ${t.priority==="high"?"高优先级":t.priority==="low"?"低优先级":"普通优先级"}</small></div></div>`).join(""):'<div class="home-empty">暂时没有待办任务，添加一项新任务吧。</div>';}
+ const noteBox=el("homeNotePreview");if(noteBox){const list=notes.slice(0,4);noteBox.innerHTML=list.length?list.map(n=>`<div class="home-preview-row"><div class="preview-main"><b>${escapeHTML((n.text||"").replace(/\s+/g," ").slice(0,62))}</b><small>${escapeHTML(n.time||n.updated||"便签")}${n.pinned?" · 已置顶":""}</small></div></div>`).join(""):'<div class="home-empty">还没有便签，随手记录一个想法吧。</div>';}
+}
+
+// 任务管理：支持优先级、截止日期、搜索、筛选和排序
+function addTask(){
+ const input=document.getElementById("taskInput"),text=input.value.trim();if(!text)return;
+ db.tasks.unshift({id:Date.now()+Math.random(),text,done:false,priority:document.getElementById("taskPriority").value||"normal",due:document.getElementById("taskDue").value||"",created:Date.now(),awarded:false});
+ input.value="";document.getElementById("taskDue").value="";save();renderTasks();log("新增任务："+text);
+}
+function toggleTask(id){
+ const t=db.tasks.find(x=>String(x.id)===String(id));if(!t)return;
+ const wasDone=!!t.done;t.done=!wasDone;
+ if(t.done&&!t.awarded){t.awarded=true;log("已完成任务："+t.text);}
+ save();renderTasks();
+}
+function deleteTask(id){db.tasks=db.tasks.filter(x=>String(x.id)!==String(id));save();renderTasks();}
+function editTask(id){const t=db.tasks.find(x=>String(x.id)===String(id));if(!t)return;const value=prompt("修改任务内容：",t.text);if(value===null)return;if(!value.trim())return alert("任务内容不能为空。");t.text=value.trim();save();renderTasks();}
+function renderTasks(){
+ const box=document.getElementById("taskList");if(!box)return;box.innerHTML="";
+ const q=(document.getElementById("taskSearch")?.value||"").trim().toLowerCase();const filter=document.getElementById("taskFilter")?.value||"all";const sort=document.getElementById("taskSort")?.value||"created";
+ let list=db.tasks.filter(t=>String(t.text||"").toLowerCase().includes(q));const today=new Date().toISOString().slice(0,10);
+ if(filter==="active")list=list.filter(t=>!t.done);if(filter==="done")list=list.filter(t=>t.done);if(filter==="today")list=list.filter(t=>t.due===today&&!t.done);
+ if(sort==="priority"){const rank={high:0,normal:1,low:2};list.sort((a,b)=>(rank[a.priority]??1)-(rank[b.priority]??1));}
+ if(sort==="due")list.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+ const done=db.tasks.filter(t=>t.done).length;document.getElementById("taskSummary").textContent=`共 ${db.tasks.length} 项 · 已完成 ${done} 项 · 待处理 ${db.tasks.length-done} 项 · 当前显示 ${list.length} 项`;
+ if(!list.length){box.innerHTML='<div class="empty">没有匹配的任务。试试调整筛选条件，或添加一项新挑战。</div>';return;}
+ list.forEach(t=>{
+  const row=document.createElement("div");row.className="task-row"+(t.done?" done":"");
+  const check=document.createElement("input");check.type="checkbox";check.checked=!!t.done;check.setAttribute("aria-label","完成任务");check.onchange=()=>toggleTask(t.id);
+  const main=document.createElement("div");main.className="task-main";
+  const title=document.createElement("div");title.className="task-title";title.textContent=t.text;
+  const meta=document.createElement("div");meta.className="task-meta";meta.textContent=(t.due?"截止："+t.due+" · ":"")+(t.done?"已完成":"进行中");
+  const priority=document.createElement("span");priority.className="priority "+(t.priority||"normal");priority.textContent={high:"高优先级",low:"低优先级",normal:"普通"}[t.priority]||"普通";
+  main.append(title,meta);const actions=document.createElement("div");actions.className="task-actions";
+  const edit=document.createElement("button");edit.className="mini-btn";edit.textContent="编辑";edit.onclick=()=>editTask(t.id);
+  const del=document.createElement("button");del.className="mini-btn";del.textContent="删除";del.onclick=()=>{if(confirm("删除这项任务？"))deleteTask(t.id)};
+  actions.append(priority,edit,del);row.append(check,main,actions);box.appendChild(row);
+ });
+}
+
+// 便签：支持编辑、置顶与搜索
+let editingNoteId=null;
+function addNote(){
+ const input=document.getElementById("noteInput"),text=input.value.trim();if(!text)return;
+ if(editingNoteId!==null){const n=db.notes.find(x=>String(x.id)===String(editingNoteId));if(n){n.text=text;n.updated=new Date().toLocaleString();}editingNoteId=null;document.getElementById("noteSaveButton").textContent="保存便签";}
+ else{db.notes.unshift({id:Date.now()+Math.random(),text,time:new Date().toLocaleString(),pinned:false});addXP(2);log("保存了一条星际便签");}
+ input.value="";save();renderNotes();
+}
+function editNote(id){const n=db.notes.find(x=>String(x.id)===String(id));if(!n)return;editingNoteId=id;document.getElementById("noteInput").value=n.text;document.getElementById("noteSaveButton").textContent="保存修改";go("notes");document.getElementById("noteInput").focus();}
+function togglePinNote(id){const n=db.notes.find(x=>String(x.id)===String(id));if(!n)return;n.pinned=!n.pinned;save();renderNotes();}
+function deleteNote(id){if(!confirm("确定删除这条便签？"))return;db.notes=db.notes.filter(x=>String(x.id)!==String(id));save();renderNotes();}
+function renderNotes(){
+ const box=document.getElementById("noteList");if(!box)return;box.innerHTML="";const q=(document.getElementById("noteSearch")?.value||"").trim().toLowerCase();
+ let list=db.notes.filter(n=>String(n.text||"").toLowerCase().includes(q));list.sort((a,b)=>(Number(!!b.pinned)-Number(!!a.pinned)));
+ document.getElementById("noteSummary").textContent=`共 ${db.notes.length} 条便签 · 显示 ${list.length} 条 · 置顶 ${db.notes.filter(n=>n.pinned).length} 条`;
+ if(!list.length){box.innerHTML='<div class="empty">没有找到便签内容。</div>';return;}
+ list.forEach(n=>{
+  const item=document.createElement("div");item.className="note"+(n.pinned?" pinned":"");
+  const head=document.createElement("div");head.className="note-head";const date=document.createElement("span");date.className="small";date.textContent=n.updated?"更新于 "+n.updated:(n.time||"");const pin=document.createElement("span");pin.className="pin-label";pin.textContent=n.pinned?"✦ 已置顶":"";head.append(date,pin);
+  const content=document.createElement("div");content.textContent=n.text;content.style.whiteSpace="pre-wrap";
+  const actions=document.createElement("div");actions.className="note-actions";actions.style.marginTop="10px";
+  const edit=document.createElement("button");edit.className="mini-btn";edit.textContent="编辑";edit.onclick=()=>editNote(n.id);
+  const pinBtn=document.createElement("button");pinBtn.className="mini-btn";pinBtn.textContent=n.pinned?"取消置顶":"置顶";pinBtn.onclick=()=>togglePinNote(n.id);
+  const del=document.createElement("button");del.className="mini-btn";del.textContent="删除";del.onclick=()=>deleteNote(n.id);
+  actions.append(edit,pinBtn,del);item.append(head,content,actions);box.appendChild(item);
+ });
+}
+
+// 星球
+function scanPlanet(){
+ document.getElementById("scanState").textContent="扫描完成";
+ document.getElementById("planetLog").textContent="扫描报告：大气稳定，核心能量正常，发现未知信号。";
+ addXP(5);log("完成了一次星球扫描");
+}
+function jumpPlanet(){
+ document.getElementById("planetLog").textContent="跃迁完成：已抵达新的星域坐标。";
+ addXP(5);log("完成了一次星际跃迁");
+}
+
+// 专注计时：统计完成轮数与累计分钟
+let timerSeconds=1500,timerRunning=false,timerInterval=null,timerTarget=0,timerDurationMinutes=25;
+function updateTimer(){const m=Math.floor(timerSeconds/60),s=timerSeconds%60;document.getElementById("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+function setTimer(min){clearInterval(timerInterval);timerRunning=false;timerDurationMinutes=Math.max(1,Math.min(180,Number(min)||25));timerSeconds=timerDurationMinutes*60;document.getElementById("timerStart").textContent="开始专注";document.getElementById("timerStatus").textContent="准备开始";updateTimer();}
+function applyCustomTimer(){const n=Number(document.getElementById("customMinutes").value);if(!Number.isInteger(n)||n<1||n>180){alert("请输入 1 到 180 之间的整数分钟。");return;}setTimer(n);}
+function playTimerSound(){if(!appSettings.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=740;g.gain.value=.07;o.start();o.stop(c.currentTime+.35);o.onended=()=>c.close();}catch(e){}}
+function updateFocusStats(){const today=new Date().toISOString().slice(0,10);document.getElementById("focusSessions").textContent=db.focus.sessions||0;document.getElementById("focusMinutes").textContent=db.focus.minutes||0;document.getElementById("focusStreak").textContent=db.focus.days[today]||0;}
+function toggleTimer(){
+ if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById("timerStart").textContent="继续专注";document.getElementById("timerStatus").textContent="已暂停";return;}
+ timerRunning=true;timerTarget=Date.now()+timerSeconds*1000;document.getElementById("timerStart").textContent="暂停";document.getElementById("timerStatus").textContent="专注进行中";
+ timerInterval=setInterval(()=>{timerSeconds=Math.max(0,Math.ceil((timerTarget-Date.now())/1000));updateTimer();if(timerSeconds<=0){clearInterval(timerInterval);timerRunning=false;document.getElementById("timerStart").textContent="开始专注";document.getElementById("timerStatus").textContent="本轮完成！";const minutes=Math.max(1,Math.round((timerTarget-(timerTarget-1500000))/60000));db.focus.sessions=(db.focus.sessions||0)+1;db.focus.minutes=(db.focus.minutes||0)+timerDurationMinutes;const today=new Date().toISOString().slice(0,10);db.focus.days[today]=(db.focus.days[today]||0)+1;addXP(15);log("完成一轮专注挑战");updateFocusStats();playTimerSound();alert("专注完成！休息一下吧。");}},250);
+}
+function resetTimer(){setTimer(25);}
+
+// AI 聊天：安全渲染 Markdown 子集，并提供复制消息
+function safeMarkdown(raw){
+ let h=escapeHTML(raw);
+ h=h.replace(/```([\s\S]*?)```/g,(_,c)=>'<pre><code>'+c.replace(/^\n|\n$/g,"")+'</code></pre>');
+ h=h.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
+ return h.split(/\n/).map(line=>/^\s*[-*]\s+/.test(line)?'• '+line.replace(/^\s*[-*]\s+/,""):line).join('<br>');
+}
+function renderAI(){
+ const box=document.getElementById("chatbox");box.innerHTML="";
+ if(!db.chat.length){box.innerHTML='<div class="empty"><strong>✦ 破晓晨冬已就绪</strong>你好！我是 破晓晨冬。<br>你可以让我解释问题、整理计划，或一起探索新想法。</div>';return;}
+ db.chat.forEach((m,i)=>{
+  const wrap=document.createElement("div");wrap.className="msg-wrap "+(m.role==="user"?"user":"ai");
+  const div=document.createElement("div");div.className="msg "+(m.role==="user"?"user":"ai");div.innerHTML=safeMarkdown(String(m.text||""));
+  const actions=document.createElement("div");actions.className="msg-actions";
+  const copy=document.createElement("button");copy.textContent="复制";copy.onclick=()=>copyText(String(m.text||""));actions.append(copy);
+  if(m.role!=="user"&&i===db.chat.length-1&&!aiSending){const retry=document.createElement("button");retry.textContent="重新生成";retry.onclick=()=>regenerateAI();actions.append(retry);}
+  wrap.append(div,actions);box.appendChild(wrap);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{document.getElementById("aiLatency").textContent="已复制到剪贴板"}).catch(()=>fallbackCopy(text));}else fallbackCopy(text);}
+function fallbackCopy(text){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");document.getElementById("aiLatency").textContent="已复制到剪贴板";}catch(e){document.getElementById("aiLatency").textContent="复制失败，请长按文本复制";}t.remove();}
+function exportAIChat(){const blob=new Blob([db.chat.map(m=>(m.role==="user"?"你":"破晓晨冬")+"：\n"+m.text).join("\n\n")],{type:"text/plain;charset=utf-8"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="NEBULA-chat-"+new Date().toISOString().slice(0,10)+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function refreshAIHistory(){const sel=document.getElementById("chatHistorySelect");if(!sel)return;sel.innerHTML="";const first=new Option(`历史对话（${db.chatHistory.length}）`,"");sel.add(first);db.chatHistory.forEach((h,i)=>sel.add(new Option(`${h.title||"破晓晨冬对话"} · ${h.time||""}`,String(h.id??i))));}
+function archiveCurrentChat(){if(!db.chat.length)return;db.chatHistory.unshift({id:Date.now()+Math.random(),title:String(db.chat.find(m=>m.role==="user")?.text||"破晓晨冬对话").slice(0,32),time:new Date().toLocaleString(),messages:db.chat.map(m=>({...m}))});db.chatHistory=db.chatHistory.slice(0,30);}
+function newAIChat(){if(aiSending){alert("请先停止当前生成，再新建对话。");return;}archiveCurrentChat();db.chat=[];save();renderAI();refreshAIHistory();}
+function loadAIHistory(id){if(!id)return;if(aiSending){alert("请先停止当前生成。");document.getElementById("chatHistorySelect").value="";return;}const h=db.chatHistory.find(x=>String(x.id)===String(id));if(!h)return;archiveCurrentChat();db.chat=Array.isArray(h.messages)?h.messages.map(m=>({...m})):[];db.chatHistory=db.chatHistory.filter(x=>String(x.id)!==String(id));save();renderAI();refreshAIHistory();}
+function regenerateAI(){if(aiSending||db.chat.length<2)return;const last=db.chat[db.chat.length-1];if(last.role==="ai")db.chat.pop();const previous=db.chat[db.chat.length-1];if(previous&&previous.role==="user"){db.chat.pop();document.getElementById("chatInput").value=previous.text;save();sendAI();}}
+function useAIPrompt(value){const input=document.getElementById("chatInput");input.value=value;input.focus();}
+let aiSending=false,activeAIController=null,manualAIStop=false;
+function stopAI(){if(activeAIController){manualAIStop=true;activeAIController.abort();document.getElementById("aiStatus").textContent="已停止生成";}}
+async function sendAI(){
+ if(aiSending)return;
+ const input=document.getElementById("chatInput");
+ const sendButton=document.getElementById("sendButton");
+ const text=input.value.trim();if(!text)return;
+ input.value="";
+ db.chat.push({role:"user",text});renderAI();save();
+ aiSending=true;manualAIStop=false;sendButton.disabled=true;sendButton.textContent="生成中…";document.getElementById("stopButton").hidden=false;
+ document.getElementById("aiStatus").textContent="破晓晨冬正在生成……";
+ let assistantMessage=null;
+ let timeout=null;
+ const requestStarted=performance.now();
+ try{
+  const controller=new AbortController();activeAIController=controller;
+  timeout=setTimeout(()=>controller.abort(),90000);
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    stream:true,
+    messages:db.chat.slice(-6).map(m=>({role:m.role==="user"?"user":"ai",content:m.text}))
+   }),
+   signal:controller.signal
+  });
+  if(!response.ok){
+   const raw=await response.text();let data={};
+   try{data=JSON.parse(raw);}catch(e){}
+   throw new Error(data.error||data.message||("请求失败，HTTP "+response.status));
+  }
+  const contentType=response.headers.get("content-type")||"";
+  if(!contentType.includes("text/event-stream")){
+   const data=await response.json();
+   if(!data.reply)throw new Error(data.error||"服务器没有返回 reply 字段。");
+   assistantMessage={role:"ai",text:String(data.reply)};db.chat.push(assistantMessage);renderAI();
+  }else{
+   assistantMessage={role:"ai",text:""};db.chat.push(assistantMessage);renderAI();
+   const box=document.getElementById("chatbox");
+   const bubble=box.lastElementChild?.querySelector(".msg")||box.lastElementChild;
+   const reader=response.body.getReader();
+   const decoder=new TextDecoder();
+   let buffer="";
+   let received=false;
+   function handleFrame(frame){
+    for(const line of frame.split(/\r?\n/)){
+     if(!line.startsWith("data:"))continue;
+     const payload=line.slice(5).trim();if(!payload||payload==="[DONE]")continue;
+     let item;try{item=JSON.parse(payload);}catch(e){continue;}
+     if(item.error)throw new Error(item.error);
+     if(typeof item.token==="string"&&item.token){
+      assistantMessage.text+=item.token;received=true;
+      bubble.textContent=assistantMessage.text;box.scrollTop=box.scrollHeight;
+     }
+    }
+   }
+   while(true){
+    const part=await reader.read();if(part.done)break;
+    buffer+=decoder.decode(part.value,{stream:true});
+    let split;
+    while((split=buffer.search(/\r?\n\r?\n/))!==-1){
+     const frame=buffer.slice(0,split);
+     const delimiter=buffer.slice(split).match(/^\r?\n\r?\n/)[0];
+     buffer=buffer.slice(split+delimiter.length);
+     handleFrame(frame);
+    }
+   }
+   buffer+=decoder.decode();if(buffer.trim())handleFrame(buffer);
+   if(!received)throw new Error("模型没有返回文字内容，请稍后重试。");
+  }
+  document.getElementById("aiStatus").textContent="已连接 · 正常响应";document.getElementById("aiModelDot").style.background="var(--good)";
+  document.getElementById("aiLatency").textContent="本次响应约 "+((performance.now()-requestStarted)/1000).toFixed(1)+" 秒 · 流式输出";
+ }catch(err){
+  const wasStopped=!!manualAIStop;
+  const reason=err.name==="AbortError"?(wasStopped?"已由你停止生成":"连接超时，请稍后重试"):err.message;
+  const message=(wasStopped?"生成已停止：":"连接失败：")+(reason==="Failed to fetch"?"网络或跨域连接失败，请检查 Worker 和网络。":reason);
+  if(assistantMessage){if(wasStopped){if(!assistantMessage.text)assistantMessage.text=message;}else if(assistantMessage.text){assistantMessage.text+="\n\n[连接中断] "+reason;}else assistantMessage.text=message;}
+  else{assistantMessage={role:"ai",text:message};db.chat.push(assistantMessage);}
+  document.getElementById("aiStatus").textContent=wasStopped?"生成已停止":"连接异常 · 请检查网络或服务";document.getElementById("aiModelDot").style.background=wasStopped?"var(--muted)":"var(--danger)";
+  document.getElementById("aiLatency").textContent=wasStopped?"已保留当前已生成内容":"本次请求未完成";
+ }finally{
+  if(timeout)clearTimeout(timeout);
+  aiSending=false;activeAIController=null;manualAIStop=false;sendButton.disabled=false;sendButton.textContent="发送";document.getElementById("stopButton").hidden=true;
+  save();renderAI();
+ }
+}
+document.getElementById("taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+document.getElementById("chatInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px";});
+document.getElementById("chatInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAI();}
+});
+function clearAI(){
+ if(!confirm("确定清空破晓晨冬对话记录？"))return;
+ db.chat=[];save();renderAI();
+}
+
+
+// 云端管理中心：只做安全的连通性检测，不读取或保存任何密钥
+let cloudTesting=false;
+async function testCloudConnection(){
+ if(cloudTesting)return;
+ const button=document.getElementById("cloudTestButton");
+ const result=document.getElementById("cloudResult");
+ const details=document.getElementById("cloudDetails");
+ const lastStatus=document.getElementById("cloudLastStatus");
+ const lastTime=document.getElementById("cloudLastTime");
+ cloudTesting=true;
+ button.disabled=true;
+ button.textContent="检测中…";
+ result.textContent="正在连接 Cloudflare Worker……";
+ details.textContent="正在发送一次最小化测试请求。";
+ lastStatus.textContent="检测中";
+ try{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
+  let response;
+  try{
+   response=await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({messages:[{role:"user",content:"请只回复：NEBULA连接成功"}]}),
+    signal:controller.signal
+   });
+  }finally{clearTimeout(timeout);}
+  const raw=await response.text();
+  let data;
+  try{data=JSON.parse(raw);}catch(e){
+   throw new Error("Worker 有响应，但返回内容不是 JSON。请检查 Worker 的返回格式与部署版本。");
+  }
+  if(!response.ok){
+   const serverMessage=String(data.error||data.message||"").slice(0,240);
+   if(response.status===401||response.status===403){
+    throw new Error("服务端返回 HTTP "+response.status+"。请检查 Worker 权限、AI 绑定和部署状态。");
+   }
+   if(response.status>=500){
+    throw new Error("Worker 返回 HTTP "+response.status+"。请检查 Workers AI 绑定、账户用量或模型服务状态。"+(serverMessage?" 服务端提示："+serverMessage:""));
+   }
+   throw new Error("请求失败，HTTP "+response.status+(serverMessage?"："+serverMessage:""));
+  }
+  if(!data.reply)throw new Error("Worker 已响应，但缺少 reply 字段。请检查后端返回格式是否为 {reply: ...}。");
+  result.textContent="✓ 检测成功：Worker 可访问，Workers AI 已成功返回内容。";
+  details.textContent="Workers AI 回复："+String(data.reply).slice(0,180);
+  lastStatus.textContent="连接正常";
+  lastStatus.style.color="#69e6b1";
+  document.getElementById("aiStatus").textContent="破晓晨冬已响应 · Workers AI";
+  log("云端连接检测成功");
+ }catch(err){
+  let message=err.name==="AbortError"?"请求超时（25 秒）。请检查网络或 Worker 运行状态。":String(err.message||"未知错误");
+  if(message==="Failed to fetch"||message.includes("Load failed")){
+   message="无法读取 Worker 响应。请检查网络、Worker 地址与 CORS 设置；如果是跨域预检失败，需要检查 Worker 的 OPTIONS/CORS 处理。";
+  }
+  result.textContent="✕ 检测失败："+message;
+  details.textContent="请确认 Worker 已部署，并检查 AI 绑定是否存在。旧版 Secret 无需填写或发送给任何人。";
+  lastStatus.textContent="连接异常";
+  lastStatus.style.color="#ff9aab";
+  document.getElementById("aiStatus").textContent="连接异常 · 请检查网络或服务";
+  document.getElementById("aiLatency").textContent="本次请求未完成";
+ }finally{
+  cloudTesting=false;
+  button.disabled=false;
+  button.textContent="重新检测";
+  lastTime.textContent="检测时间："+new Date().toLocaleString("zh-CN");
+ }
+}
+
+// 数据导出与导入
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="NEBULA-backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById("dataStatus").textContent="数据备份文件已生成。";
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!data||typeof data!=="object")throw new Error();
+   db={
+    tasks:Array.isArray(data.tasks)?data.tasks:[],
+    notes:Array.isArray(data.notes)?data.notes:[],
+    xp:Number(data.xp)||0,
+    logs:Array.isArray(data.logs)?data.logs:[],
+    chat:Array.isArray(data.chat)?data.chat:[],
+    chatHistory:Array.isArray(data.chatHistory)?data.chatHistory:[],
+    focus:data.focus&&typeof data.focus==="object"?data.focus:{sessions:0,minutes:0,days:{}}
+   };
+   save();renderTasks();renderNotes();renderAI();renderLogs();updateFocusStats();refreshAIHistory();
+   document.getElementById("dataStatus").textContent="数据导入成功。";
+  }catch(e){document.getElementById("dataStatus").textContent="文件格式不正确，无法导入。";}
+ };
+ reader.readAsText(file);
+}
+
+// 工具实验室
+function updateTextStats(){const v=document.getElementById("textToolInput").value;const chars=v.length,nonSpace=v.replace(/\s/g,"").length,lines=v?v.split(/\r?\n/).length:0;document.getElementById("textStats").textContent=`${chars} 字符（不含空白 ${nonSpace}） · ${lines} 行`}
+function transformText(mode){const el=document.getElementById("textToolInput");let lines=el.value.split(/\r?\n/);if(mode==="trim")el.value=lines.filter(x=>x.trim()).join("\n");if(mode==="lines")el.value=lines.map((x,i)=>(i+1)+". "+x).join("\n");updateTextStats();}
+function copyTextTool(){copyText(document.getElementById("textToolInput").value)}
+function formatJSON(){const el=document.getElementById("jsonToolInput"),status=document.getElementById("jsonStatus");try{el.value=JSON.stringify(JSON.parse(el.value),null,2);status.textContent="✓ JSON 格式正确";status.style.color="var(--good)";}catch(e){status.textContent="✕ JSON 格式错误："+e.message;status.style.color="var(--danger)";}}
+function copyJSON(){copyText(document.getElementById("jsonToolInput").value)}
+function calculate(){const raw=document.getElementById("calcInput").value.trim(),out=document.getElementById("calcResult");if(!raw){out.textContent="请输入表达式";return;}if(!/^[0-9+\-*/().%\s]+$/.test(raw)){out.textContent="仅支持数字和 + − × ÷ ( ) % 运算符";return;}try{const normalized=raw.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");const result=Function('"use strict";return ('+normalized+')')();if(typeof result!=="number"||!Number.isFinite(result))throw new Error();out.textContent=Number(result.toPrecision(12)).toLocaleString("zh-CN");}catch(e){out.textContent="表达式无效，请检查括号和运算符。";}}
+const unitSets={length:[['毫米','mm',.001],['厘米','cm',.01],['米','m',1],['公里','km',1000]],weight:[['克','g',1],['千克','kg',1000],['吨','t',1000000]],temperature:[['摄氏度','C'],['华氏度','F'],['开尔文','K']]};
+function updateUnitOptions(){const type=document.getElementById("unitType").value,from=document.getElementById("unitFrom"),to=document.getElementById("unitTo");from.innerHTML="";to.innerHTML="";unitSets[type].forEach((u,i)=>{from.add(new Option(u[0],i));to.add(new Option(u[0],i));});to.selectedIndex=Math.min(1,unitSets[type].length-1);}
+function convertUnit(){const type=document.getElementById("unitType").value,v=Number(document.getElementById("unitValue").value),a=unitSets[type][Number(document.getElementById("unitFrom").value)],b=unitSets[type][Number(document.getElementById("unitTo").value)];if(!Number.isFinite(v)){document.getElementById("unitResult").textContent="请输入有效数字";return;}let result;if(type==="temperature"){let c=a[1]==="C"?v:a[1]==="F"?(v-32)*5/9:v-273.15;result=b[1]==="C"?c:b[1]==="F"?c*9/5+32:c+273.15;}else result=v*a[2]/b[2];document.getElementById("unitResult").textContent=`${v} ${a[0]} = ${Number(result.toPrecision(10))} ${b[0]}`;}
+function setAccent(v){const map={blue:['#7892ff','#ad82ff','#66e4f7'],purple:['#b08aff','#e18bce','#8bcbff'],cyan:['#5edce8','#6f9eff','#8df0d0'],green:['#62d6a1','#8ccf7b','#75e5dc']};const c=map[v]||map.blue;document.documentElement.style.setProperty('--blue',c[0]);document.documentElement.style.setProperty('--purple',c[1]);document.documentElement.style.setProperty('--cyan',c[2]);appSettings.accent=v;saveSettings();}
+function setReducedMotion(v){document.body.classList.toggle("reduced-motion",v);appSettings.reducedMotion=v;saveSettings();}
+function setSound(v){appSettings.sound=v;saveSettings();}
+function setCompact(v){document.body.classList.toggle("compact",v);appSettings.compact=v;saveSettings();}
+function saveSettings(){try{localStorage.setItem("nebula_v8_settings",JSON.stringify(appSettings));}catch(e){}}
+function updateDataMetrics(){const ids={dataTaskCount:db.tasks.length,dataNoteCount:db.notes.length,dataChatCount:db.chat.length};Object.entries(ids).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});const storage=document.getElementById("dataStorage");if(storage){try{const bytes=new Blob([localStorage.getItem(DB_KEY)||""]).size;storage.textContent=bytes>1024*1024?(bytes/1048576).toFixed(1)+" MB":Math.max(1,Math.round(bytes/1024))+" KB";}catch(e){storage.textContent="不可用";}}}
+function clearLogs(){if(!confirm("清理全部动态日志？任务、便签和聊天不会删除。"))return;db.logs=[];save();renderLogs();}
+function resetAllData(){if(!confirm("确定重置所有本地数据？任务、便签、经验和聊天记录都会删除，且无法恢复。请先导出备份。"))return;db={tasks:[],notes:[],xp:0,logs:[],chat:[],chatHistory:[],focus:{sessions:0,minutes:0,days:{}}};save();renderTasks();renderNotes();renderAI();renderLogs();updateFocusStats();document.getElementById("dataStatus").textContent="本地数据已重置。";}
+function applySettings(){document.getElementById("accentSelect").value=appSettings.accent;document.getElementById("motionToggle").checked=!!appSettings.reducedMotion;document.getElementById("soundToggle").checked=!!appSettings.sound;document.getElementById("compactToggle").checked=!!appSettings.compact;setAccent(appSettings.accent);document.body.classList.toggle("reduced-motion",!!appSettings.reducedMotion);document.body.classList.toggle("compact",!!appSettings.compact);}
+
+// 初始化
+renderTasks();renderNotes();renderAI();renderLogs();updateOverview();go("home");renderHome();updateFocusStats();updateDataMetrics();updateUnitOptions();applySettings();refreshAIHistory();
+</script>
+</body>
+</html>
