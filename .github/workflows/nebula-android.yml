@@ -1,11 +1,11 @@
 
-name: NEBULA 安卓自动编译
+name: NEBULA 10.4 安卓自动编译
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "NEBULA_9_5_LockScreen_Clock.html"
+      - "NEBULA_10_4_CHAT_BOLD.html"
       - ".github/workflows/nebula-android.yml"
 
 jobs:
@@ -32,13 +32,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          test -f NEBULA_9_5_LockScreen_Clock.html
+          test -f NEBULA_10_4_CHAT_BOLD.html
 
           mkdir -p android-project/app/src/main/assets
           mkdir -p android-project/app/src/main/java/com/nebula/workspace
           mkdir -p android-project/app/src/main/res/values
 
-          cp NEBULA_9_5_LockScreen_Clock.html android-project/app/src/main/assets/index.html
+          cp NEBULA_10_4_CHAT_BOLD.html android-project/app/src/main/assets/index.html
 
           cat > android-project/settings.gradle <<'EOF'
           pluginManagement {
@@ -84,7 +84,7 @@ jobs:
                   minSdk 23
                   targetSdk 32
                   versionCode 1
-                  versionName '9.5'
+                  versionName '10.4'
               }
           }
           EOF
@@ -191,7 +191,7 @@ jobs:
       - name: 保存 APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEBULA-Android-APK
+          name: NEBULA-10.4-Android-APK
           path: android-project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
