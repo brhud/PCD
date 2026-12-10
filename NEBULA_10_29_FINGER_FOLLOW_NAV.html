@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b19">
+<title>NEBULA 10.29</title>
+<style>
+:root{
+ --bg:#080b19;--panel:#11182c;--panel2:#17213a;
+ --line:#ffffff16;--text:#edf1ff;--muted:#8996b8;
+ --blue:#718cff;--purple:#a477f5;--cyan:#5edcf5;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+ min-height:100vh;overflow-x:hidden
+}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;max-width:1500px;margin:auto;padding:18px}
+.topbar{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 17px;background:#11182cbb;
+ border:1px solid var(--line);border-radius:18px;
+ backdrop-filter:blur(18px);gap:12px
+}
+.logo{font-size:21px;font-weight:950;letter-spacing:3px}
+.logo span{color:var(--cyan)}
+.status{font-size:11px;color:var(--muted);margin-top:4px}
+.clock{text-align:right;font-size:19px;font-weight:800}
+.clock small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+.layout{display:grid;grid-template-columns:215px 1fr;gap:17px;margin-top:17px}
+.sidebar,.panel{
+ background:#11182cdd;border:1px solid var(--line);
+ border-radius:19px;backdrop-filter:blur(15px)
+}
+.sidebar{padding:14px;height:max-content;position:sticky;top:12px}
+.side-title{font-size:10px;color:var(--muted);padding:10px}
+.nav{
+ width:100%;border:0;background:transparent;color:#aebbd9;
+ padding:13px 12px;text-align:left;border-radius:11px;
+ margin:3px 0;cursor:pointer;font-size:13px
+}
+.nav.active,.nav:hover{background:#27345a;color:white}
+.nav span{margin-right:10px}
+.content{min-width:0}
+.page{display:none}
+.page.active{display:block}
+.hero{
+ min-height:190px;padding:27px;border-radius:20px;
+ background:radial-gradient(ellipse at 80% 30%,#5943a866,transparent 50%),
+ linear-gradient(115deg,#182344,#17132e);
+ border:1px solid #8a8aff30;position:relative;overflow:hidden
+}
+.hero h1{font-size:27px;margin:0 0 8px}
+.hero p{font-size:12px;color:#b0bddc;line-height:1.8}
+.hero-tag{font-size:10px;color:var(--cyan);letter-spacing:3px}
+.hero-orb{
+ position:absolute;width:160px;height:160px;border-radius:50%;
+ right:8%;top:15px;
+ background:radial-gradient(circle at 30% 28%,#d4dcff,#727cf2 27%,#30205e 68%,#10152b);
+ box-shadow:0 0 50px #6979ff66,0 0 100px #8654e044
+}
+.section-title{font-size:15px;font-weight:800;margin:23px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:16px;padding:17px;min-width:0
+}
+.card .label{font-size:11px;color:var(--muted)}
+.big{font-size:25px;font-weight:850;margin:9px 0}
+.small{font-size:11px;color:var(--muted)}
+.progress{height:7px;background:#29324a;border-radius:20px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:20px}
+.panel{padding:18px;margin-top:14px}
+button{font-family:inherit}
+.btn{
+ border:0;border-radius:10px;padding:10px 15px;
+ background:linear-gradient(110deg,#586fe2,#9659c9);
+ color:white;font-weight:750;cursor:pointer
+}
+.btn.secondary{background:#273451;border:1px solid var(--line)}
+.btn.danger{background:#793b58}
+input,textarea,select{
+ background:#0c1428;color:white;border:1px solid #ffffff20;
+ border-radius:10px;padding:12px;width:100%;font:inherit;outline:none
+}
+textarea{resize:vertical;min-height:85px}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{min-width:0}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.task input{width:17px;height:17px}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.planet-area{
+ height:320px;position:relative;display:grid;place-items:center;
+ overflow:hidden;background:radial-gradient(ellipse,#242451 0%,#10172e 48%,#0b1020 80%);
+ border-radius:15px
+}
+.planet{
+ width:150px;height:150px;border-radius:50%;
+ background:radial-gradient(circle at 28% 25%,#d2c8ff,#796ce5 23%,#354b9b 55%,#111a46 80%);
+ box-shadow:inset -18px -15px 30px #060b20,0 0 55px #7677f866;
+ animation:float 5s ease-in-out infinite
+}
+.orbit{position:absolute;width:250px;height:90px;border:1px solid #8c9cff77;border-radius:50%;transform:rotate(-25deg)}
+.orbit.two{width:310px;height:120px;transform:rotate(30deg);border-color:#b47cff55}
+.satellite{position:absolute;width:10px;height:10px;background:#b8eaff;border-radius:50%;box-shadow:0 0 15px #8ceaff;top:25px;left:50%}
+@keyframes float{50%{transform:translateY(-9px)}}
+.log{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;color:#b8c5e2}
+.chatbox{height:390px;overflow:auto;padding:12px;background:#0b1121;border-radius:13px}
+.msg{padding:11px 13px;border-radius:13px;margin:9px 0;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}
+.msg.user{background:#293c70;margin-left:auto}
+.msg.ai{background:#1a2440;margin-right:auto}
+.chat-input{display:flex;gap:8px;margin-top:10px}
+.chat-input textarea{min-height:45px;max-height:110px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:12px}
+.timer{text-align:center;padding:24px}
+.timer-number{font-size:54px;font-weight:900;letter-spacing:3px}
+.note{background:#192440;border-radius:12px;padding:13px;margin:9px 0;white-space:pre-wrap}
+.footer{text-align:center;color:#586786;font-size:10px;padding:25px}
+@media(max-width:760px){
+ .app{padding:10px}
+ .layout{grid-template-columns:1fr}
+ .sidebar{position:static;display:flex;overflow-x:auto;padding:7px;gap:4px}
+ .side-title{display:none}
+ .nav{white-space:nowrap;width:auto;flex-shrink:0;padding:10px}
+ .nav span{margin-right:4px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero-orb{width:110px;height:110px;right:4%;top:35px}
+ .hero{padding:20px;min-height:170px}
+ .hero h1{font-size:22px;max-width:65%}
+ .clock{font-size:15px}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+
+/* ===== NEBULA 7.0 visual system ===== */
+:root{--bg:#070a16;--panel:#10182b;--panel2:#17223b;--line:#ffffff18;--text:#eef2ff;--muted:#93a1c2;--blue:#7892ff;--purple:#ad82ff;--cyan:#66e4f7;--good:#62dfb0;--danger:#ff819d}
+body{background:radial-gradient(ellipse at 15% 0%,#18234a55,transparent 38%),radial-gradient(ellipse at 90% 80%,#37205a33,transparent 35%),var(--bg);letter-spacing:.1px}
+.app{max-width:1540px;padding:20px}
+.topbar{background:linear-gradient(120deg,#121c34eF,#101528eF);border-color:#9aaeff25;box-shadow:0 12px 40px #0003}
+.logo{letter-spacing:4px}.logo span{font-size:13px;letter-spacing:1px}
+.status{letter-spacing:1.7px}
+.sidebar{background:#0e172bdc;border-color:#9aaeff20;box-shadow:0 12px 40px #0002}
+.nav{transition:background .2s,color .2s,transform .2s;border:1px solid transparent}
+.nav:hover{transform:translateX(2px)}
+.nav.active{background:linear-gradient(100deg,#536fe43d,#9a69d52b);border-color:#9baaff30;box-shadow:inset 3px 0 var(--cyan);color:#fff}
+.hero{box-shadow:inset 0 1px #ffffff12,0 18px 50px #0002}
+.card,.panel{box-shadow:0 10px 28px #00000018;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#91a4ff42}
+.btn{transition:filter .2s,transform .2s,opacity .2s;box-shadow:0 5px 16px #5b6de52b}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+input:focus,textarea:focus,select:focus{border-color:#7f9aff;box-shadow:0 0 0 3px #718cff22}
+.section-title{letter-spacing:.4px}
+/* AI workspace */
+.ai-shell{padding:0;overflow:hidden;border-color:#91a8ff2c}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;background:linear-gradient(110deg,#1a2a4b,#211a3d);border-bottom:1px solid var(--line)}
+.ai-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.ai-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(140deg,#6e8cff,#a36be8);font-size:21px;box-shadow:0 0 24px #7e83ff55}
+.ai-title{font-weight:850;font-size:15px}.ai-subtitle{font-size:10px;color:#b1c0e3;margin-top:3px}
+.model-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #8eafff38;background:#0b142a88;border-radius:30px;padding:7px 10px;color:#dce7ff;font-size:10px;white-space:nowrap}
+.model-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);box-shadow:0 0 10px #8996b855}
+.model-select{width:auto;max-width:164px;padding:7px 25px 7px 9px;border-radius:20px;font-size:10px;background:#0b142a;color:#dce7ff;border-color:#8eafff38}
+@media(max-width:420px){.model-select{max-width:132px;font-size:9px;padding:6px 20px 6px 8px}}
+.ai-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px 15px;background:#0c1427}
+.ai-meta-item{padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#ffffff05;min-width:0}
+.ai-meta-label{font-size:9px;color:var(--muted)}.ai-meta-value{font-size:11px;font-weight:750;margin-top:5px;overflow-wrap:anywhere}
+.chatbox{height:min(54vh,540px);min-height:330px;border-radius:0;background:radial-gradient(ellipse at 50% 0%,#18234455,transparent 65%),#0a1121;padding:18px}
+.msg{max-width:min(84%,720px);padding:12px 15px;border:1px solid #ffffff0d;box-shadow:0 6px 18px #0002;font-size:13px}
+.msg.user{background:linear-gradient(130deg,#314c86,#3c3c7d);border-color:#9db4ff22;border-bottom-right-radius:5px}
+.msg.ai{background:linear-gradient(130deg,#1b2945,#20213e);border-color:#9eafff1c;border-bottom-left-radius:5px}
+.empty{max-width:440px;margin:24px auto;padding:25px 18px;border:1px solid #a5b5ff20;border-radius:18px;background:linear-gradient(145deg,#19274799,#1b183599);line-height:2}
+.empty strong{display:block;font-size:16px;color:#f2f4ff;margin-bottom:5px}
+.ai-compose{padding:14px 15px 15px;background:#10182b;border-top:1px solid var(--line)}
+.quick-prompts{display:flex;gap:7px;overflow-x:auto;padding:0 0 11px;scrollbar-width:thin}
+.quick-prompt{flex:0 0 auto;border:1px solid #9baeff2a;background:#182440;color:#cbd7f5;border-radius:20px;padding:7px 11px;font-size:10px;cursor:pointer}
+.quick-prompt:hover{background:#26375d;color:#fff}
+.chat-input{align-items:flex-end;margin:0;padding:7px;border:1px solid #8298ed40;background:#0a1224;border-radius:15px;gap:8px}
+.chat-input:focus-within{border-color:#849cff;box-shadow:0 0 0 3px #718cff20}
+.chat-input textarea{border:0;background:transparent;box-shadow:none;min-height:42px;max-height:130px;padding:10px 8px;font-size:13px}
+.chat-input textarea:focus{box-shadow:none}
+.image-attach-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
+.image-attach-btn{padding:7px 12px;font-size:12px}
+.image-preview-row{display:flex;align-items:center;gap:10px;padding:9px;margin:7px 0 9px;border:1px solid #8298ed40;border-radius:12px;background:#101a30}
+.image-preview-row[hidden]{display:none}
+.image-preview-row img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.image-preview-meta{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.msg-image{display:block;max-width:min(260px,100%);max-height:260px;object-fit:contain;border-radius:10px;margin:0 0 8px;border:1px solid #ffffff20}
+
+.send-btn{min-width:76px;height:42px;border-radius:11px}
+.ai-footnote{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;color:#7f8eaf;font-size:9px}.ai-foot-actions{display:flex;gap:10px;align-items:center}.ai-foot-actions select{width:auto;max-width:180px;padding:4px 7px;font-size:9px;border-radius:7px}
+.ai-info{padding:14px 16px;margin:13px 15px 15px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff04}
+.ai-info strong{font-size:11px}.ai-info p{font-size:10px;color:var(--muted);line-height:1.8;margin:6px 0 0}
+@media(max-width:760px){.app{padding:9px}.layout{gap:10px}.sidebar{border-radius:14px}.nav{font-size:11px;padding:10px 11px}.topbar{padding:11px 13px}.ai-head{padding:13px}.ai-meta{gap:6px;padding:9px}.ai-meta-item{padding:8px}.ai-meta-value{font-size:10px}.chatbox{height:52vh;min-height:300px;padding:12px}.msg{max-width:92%;font-size:12px}.ai-compose{padding:11px}.ai-info{margin:10px 11px 11px}}
+@media(max-width:420px){.model-pill{font-size:9px;padding:6px 8px}.ai-meta{grid-template-columns:1fr 1fr}.ai-meta-item:last-child{display:none}.ai-mark{width:35px;height:35px}.ai-title{font-size:13px}.send-btn{min-width:62px;padding:9px}.chatbox{min-height:280px}}
+
+
+/* ===== NEBULA 8.0 functional expansion ===== */
+.task-create{display:grid;grid-template-columns:minmax(150px,1fr) 150px 150px auto;gap:8px;align-items:center}
+.task-toolbar{display:grid;grid-template-columns:1fr 160px 160px;gap:8px;margin-top:12px}
+.task-summary{font-size:11px;color:var(--muted);padding:10px 2px 0}
+.task-row{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#ffffff04}
+.task-row.done{opacity:.65}.task-main{flex:1;min-width:0}.task-title{overflow-wrap:anywhere}.task-meta{font-size:10px;color:var(--muted);margin-top:5px}.priority{font-size:9px;border-radius:20px;padding:4px 7px;background:#ffffff10;color:#b9c8e8}.priority.high{background:#ff819d20;color:#ff9bb0}.priority.low{background:#62dfb018;color:#77e5bd}
+.task-actions{display:flex;gap:5px}.mini-btn,.icon-btn{border:1px solid var(--line);background:#263451;color:#dce6ff;border-radius:9px;padding:7px 9px;cursor:pointer}.mini-btn{font-size:10px}.note-actions{display:flex;gap:7px;flex-wrap:wrap}.note.pinned{border-color:#8fa7ff77;background:#202d4c}.note-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.pin-label{font-size:9px;color:var(--cyan)}
+.ai-head-actions{display:flex;align-items:center;gap:8px}.icon-btn{width:36px;height:36px;font-size:19px;padding:0}.text-btn{border:0;background:none;color:#9db5ff;font:inherit;cursor:pointer;padding:0}.stop-btn{height:42px}.msg-wrap{display:flex;flex-direction:column;max-width:min(88%,740px);margin:9px 0}.msg-wrap.user{margin-left:auto;align-items:flex-end}.msg-wrap.ai{margin-right:auto;align-items:flex-start}.msg-wrap .msg{max-width:100%;margin:0}.msg-actions{display:flex;gap:10px;padding:5px 5px 0;font-size:10px}.msg-actions button{border:0;background:none;color:#91a2c9;cursor:pointer;font-size:10px}.msg pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1d;padding:10px;border-radius:8px}.msg code{background:#080e1d;padding:2px 5px;border-radius:5px}.msg p{margin:4px 0}.focus-custom{max-width:360px;margin:18px auto 0;justify-content:center}.focus-custom input{max-width:90px}.focus-stats,.data-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.focus-stats div,.data-metrics div{display:flex;flex-direction:column;gap:4px;background:#ffffff07;border:1px solid var(--line);padding:12px;border-radius:11px}.focus-stats b,.data-metrics b{font-size:18px}.focus-stats span,.data-metrics span{font-size:10px;color:var(--muted)}.data-metrics{grid-template-columns:repeat(4,1fr)}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.settings-row select{max-width:180px}.settings-row input{flex:0 0 auto}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-card{margin-top:0}.tool-card textarea{min-height:110px;margin:10px 0}.tool-icon{font-size:23px;color:var(--cyan);margin-bottom:9px}.tool-stats{font-size:10px;color:var(--muted);margin:7px 0 12px}.calc-result{font-size:18px;font-weight:800;padding:13px 0;color:var(--cyan);overflow-wrap:anywhere}.tool-card .row>*{flex:1}.tool-card .row span{flex:0 0 auto}.tool-card button{margin-top:7px}
+body.reduced-motion *,body.reduced-motion *:before,body.reduced-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}body.compact .panel,body.compact .card{padding:12px}body.compact .section-title{margin:16px 0 9px}
+@media(max-width:760px){.task-create{grid-template-columns:1fr 1fr}.task-create input:first-child{grid-column:1/-1}.task-create button{min-height:42px}.task-toolbar{grid-template-columns:1fr 1fr}.task-toolbar input{grid-column:1/-1}.task-row{align-items:flex-start}.task-actions{flex-direction:column}.tool-grid{grid-template-columns:1fr}.data-metrics{grid-template-columns:repeat(2,1fr)}.focus-stats{gap:6px}.focus-stats div{padding:9px}.ai-head-actions{gap:5px}}
+@media(max-width:420px){.task-create{grid-template-columns:1fr}.task-create input:first-child{grid-column:auto}.task-toolbar{grid-template-columns:1fr}.task-toolbar input{grid-column:auto}.ai-head{align-items:flex-start}.model-pill{white-space:normal}}
+
+
+
+/* =====================================================
+   NEBULA 9.1 · STELLAR EDITION — visual rebuild
+   Pure CSS/vector atmosphere; no external assets required.
+   ===================================================== */
+:root{
+ --bg:#050713;--panel:#0d1426;--panel2:#121d35;--line:#a9c2ff20;
+ --text:#f2f5ff;--muted:#91a0c2;--blue:#86a7ff;--purple:#bd8cff;
+ --cyan:#75e8f2;--good:#75e0bc;--danger:#ff91ad;
+ --glass:rgba(13,20,39,.78);--glow:rgba(112,145,255,.18)
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 8% 8%,rgba(56,89,177,.20),transparent 34%),
+  radial-gradient(ellipse at 92% 18%,rgba(132,73,190,.17),transparent 31%),
+  radial-gradient(ellipse at 52% 100%,rgba(27,114,143,.10),transparent 42%),
+  linear-gradient(145deg,#050713 0%,#080d1d 48%,#080817 100%);
+ color:var(--text);letter-spacing:.12px
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.19;
+ background-image:linear-gradient(rgba(132,164,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(132,164,255,.055) 1px,transparent 1px);
+ background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 85%)
+}
+#stars{opacity:.82}
+.app{max-width:1600px;padding:22px 24px 36px}
+.topbar{
+ position:relative;overflow:hidden;padding:16px 20px;border-radius:22px;
+ background:linear-gradient(115deg,rgba(18,31,58,.94),rgba(15,19,42,.88) 58%,rgba(38,24,61,.84));
+ border:1px solid rgba(151,183,255,.25);box-shadow:0 16px 55px #0005,inset 0 1px #ffffff16;
+ backdrop-filter:blur(22px)
+}
+.topbar:after{content:"";position:absolute;width:260px;height:120px;right:14%;top:-90px;border-radius:50%;background:#789cff33;filter:blur(35px);pointer-events:none}
+.logo{font-size:23px;letter-spacing:4.5px;text-shadow:0 0 25px #8ba9ff50}
+.logo:before{content:"✦";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:12px;background:linear-gradient(145deg,#789cff,#9a6ce4);box-shadow:0 0 25px #8298ff55;color:white;font-size:17px;vertical-align:-3px}
+.logo span{font-size:11px;color:#a9baff;letter-spacing:2px;margin-left:4px}
+.status{font-size:9px;letter-spacing:2.3px;color:#9eafd3;margin:6px 0 0 45px}
+.clock{font-size:21px;letter-spacing:1px;text-shadow:0 0 18px #8ba9ff30}
+.clock small{letter-spacing:1px;color:#8f9fbe}
+.layout{grid-template-columns:226px minmax(0,1fr);gap:19px;margin-top:19px}
+.sidebar,.panel,.card{
+ background:linear-gradient(145deg,rgba(16,26,48,.88),rgba(10,17,34,.88));
+ border:1px solid rgba(148,174,239,.16);box-shadow:0 14px 38px #0003,inset 0 1px #ffffff08;
+ backdrop-filter:blur(18px)
+}
+.sidebar{padding:14px 12px;border-radius:21px;top:14px}
+.side-title{font-size:9px;letter-spacing:2px;color:#788bad;padding:10px 12px 13px}
+.nav{position:relative;display:flex;align-items:center;gap:10px;padding:12px 13px;margin:4px 0;border:1px solid transparent;border-radius:12px;color:#a9b8d8;font-size:12px;transition:all .22s ease}
+.nav span{display:inline-grid;place-items:center;width:25px;height:25px;margin:0;border-radius:8px;background:#ffffff08;color:#a9c4ff;font-size:15px}
+.nav:hover{transform:translateX(3px);background:#8baaff0c;border-color:#9db8ff22;color:#fff}
+.nav.active{background:linear-gradient(100deg,#567be733,#a06ee426);border-color:#9ab4ff35;box-shadow:inset 3px 0 #82e8f4,0 5px 18px #0002;color:#fff}
+.nav.active span{background:linear-gradient(145deg,#668df0,#9169d5);color:white;box-shadow:0 0 18px #7694ff50}
+.content{min-width:0}
+.section-title{display:flex;align-items:center;gap:10px;margin:25px 0 13px;font-size:14px;letter-spacing:.8px}
+.section-title:before{content:"";width:3px;height:17px;border-radius:4px;background:linear-gradient(#7ee8f1,#8c8dff);box-shadow:0 0 12px #80dff2aa}
+.section-title:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#8caaff26,transparent)}
+.hero{
+ min-height:205px;padding:31px 32px;border-radius:23px;isolation:isolate;
+ background:radial-gradient(ellipse at 78% 44%,#6b64ca35,transparent 35%),radial-gradient(ellipse at 35% 120%,#1a9ab033,transparent 50%),linear-gradient(112deg,#142443 0%,#171a3c 56%,#25183e 100%);
+ border:1px solid #9aaeff35;box-shadow:0 20px 55px #0004,inset 0 1px #ffffff19
+}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background-image:radial-gradient(#d9e7ff 1px,transparent 1px),radial-gradient(#9bbcff 1px,transparent 1px);background-size:47px 47px,83px 83px;background-position:0 0,21px 17px;mask-image:linear-gradient(90deg,transparent,black)}
+.hero:after{content:"";position:absolute;z-index:-1;width:330px;height:220px;right:0;bottom:-150px;border-radius:50%;background:#8d78ff24;filter:blur(30px)}
+.hero-tag{font-size:9px;letter-spacing:3.2px;color:#8ce8f4;font-weight:800}
+.hero h1{font-size:29px;letter-spacing:.5px;margin:13px 0 8px;text-shadow:0 5px 24px #0004}
+.hero p{font-size:12px;line-height:1.95;color:#c0cbe5;max-width:470px}
+.hero-orb{
+ width:178px;height:178px;right:8%;top:12px;border-radius:50%;
+ background:radial-gradient(circle at 31% 27%,#f0f3ff 0%,#aabaff 8%,#6678d8 24%,#41408f 48%,#242454 67%,#11172f 76%);
+ box-shadow:inset -17px -15px 35px #080b20c9,inset 7px 6px 18px #ffffff55,0 0 35px #7e8fff66,0 0 90px #8767e844;
+}
+.hero-orb:before{content:"";position:absolute;inset:-17px;border:1px solid #a6d9ff4d;border-radius:50%;transform:rotate(-24deg) scaleY(.38);box-shadow:0 0 18px #80c9ff33}
+.hero-orb:after{content:"";position:absolute;inset:-31px;border:1px solid #c1a8ff30;border-radius:50%;transform:rotate(28deg) scaleY(.28)}
+.grid{gap:13px}
+.card{border-radius:18px;padding:18px;transition:transform .24s,border-color .24s,box-shadow .24s;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;width:90px;height:90px;right:-42px;top:-48px;border-radius:50%;background:#8daaff10;filter:blur(4px)}
+.card:hover{transform:translateY(-3px);border-color:#93b3ff48;box-shadow:0 18px 38px #0004,0 0 22px #718cff0b}
+.card .label{font-size:10px;letter-spacing:.7px;color:#9baed0}
+.big{font-size:27px;letter-spacing:.2px;text-shadow:0 0 22px #8ba9ff25}
+.small{color:#899aba;line-height:1.65}
+.panel{padding:19px;border-radius:19px;margin-top:15px}
+.btn{border-radius:11px;padding:11px 16px;background:linear-gradient(115deg,#6488f0,#956ce0);box-shadow:0 7px 20px #5879df30,inset 0 1px #ffffff33;font-size:12px;letter-spacing:.2px}
+.btn.secondary{background:linear-gradient(135deg,#1d2c4a,#222542);border:1px solid #9cb5ff24;box-shadow:inset 0 1px #ffffff0b}
+.btn.danger{background:linear-gradient(120deg,#8b405f,#62334e)}
+input,textarea,select{background:rgba(6,13,28,.82);border:1px solid #9cb4ed27;border-radius:11px;color:#eef3ff;padding:12px;font-size:12px}
+input::placeholder,textarea::placeholder{color:#7182a5}
+input:focus,textarea:focus,select:focus{border-color:#83a7ff;box-shadow:0 0 0 3px #718cff1b,0 0 20px #718cff12}
+.progress{height:8px;background:#202d48;border:1px solid #ffffff0a}
+.progress div{background:linear-gradient(90deg,#65d9e9,#7894ff,#b17be9);box-shadow:0 0 14px #8b9aff70}
+.log{border:1px solid #9bb5ff18;background:#ffffff05;border-radius:11px;padding:10px 12px;color:#9fb0d2;font-size:11px;line-height:1.7}
+.task{border-color:#ffffff12}
+.task-row{background:linear-gradient(110deg,#ffffff06,#ffffff02);border-color:#9bb5ff1b;border-radius:13px}
+.priority{border:1px solid #ffffff12}
+.mini-btn,.icon-btn{background:linear-gradient(135deg,#1e2d4b,#242746);border-color:#9bb5ff25}
+.note.pinned{background:linear-gradient(120deg,#24375a,#252344);border-color:#90b3ff66}
+.planet-area{border-radius:17px;background:radial-gradient(ellipse at 50% 55%,#2e4e8a30,transparent 43%),linear-gradient(135deg,#0a1429,#11152d);border:1px solid #9bb5ff18}
+.planet{filter:drop-shadow(0 0 26px #759aff65)}
+.orbit{border-color:#8cb5ff66;box-shadow:0 0 16px #7e9fff22}
+.orbit.two{border-color:#b28aff42}
+.ai-shell{background:linear-gradient(145deg,#0c1427,#0a1020);border-color:#8faaff35}
+.ai-head{background:radial-gradient(ellipse at 0 0,#3e5c9a55,transparent 60%),linear-gradient(110deg,#15294a,#211b3e);padding:18px 20px}
+.ai-mark{border-radius:14px;background:linear-gradient(145deg,#69dbea,#6c83ef 52%,#a26ee0);box-shadow:0 0 27px #7b9bff66,inset 0 1px #ffffff66}
+.ai-meta{background:#091225;padding:13px 16px}
+.ai-meta-item{background:linear-gradient(135deg,#ffffff08,#ffffff02);border-color:#a1b9ff1b;border-radius:12px}
+.chatbox{background:radial-gradient(ellipse at 50% 0%,#31477b30,transparent 64%),linear-gradient(180deg,#081123,#0a1020);}
+.msg{border-radius:15px;line-height:1.75}
+.msg.user{background:linear-gradient(130deg,#34578f,#4a4384);border-color:#a8c4ff35}
+.msg.ai{background:linear-gradient(130deg,#182b48,#242442);border-color:#a9c1ff24}
+.empty{background:radial-gradient(ellipse at 50% 0%,#3c579044,transparent 70%),linear-gradient(145deg,#172947,#1a1937);border-color:#9db8ff35;box-shadow:0 15px 35px #0003}
+.ai-compose{background:#0e172b;border-color:#9bb5ff20}
+.chat-input{background:#080f20;border-color:#8ca9ff45}
+.quick-prompt{background:#172644;border-color:#91adff32;color:#d5e1ff}
+.ai-info{background:#ffffff05;border-color:#9bb5ff20}
+.timer{background:radial-gradient(ellipse at 50% 20%,#4d5ba333,transparent 52%),linear-gradient(145deg,#111d37,#101329)}
+.timer-number{font-variant-numeric:tabular-nums;text-shadow:0 0 35px #88a6ff55}
+.focus-stats div,.data-metrics div{background:linear-gradient(140deg,#ffffff0a,#ffffff03);border-color:#9bb5ff20}
+.settings-row{border-color:#9bb5ff18}
+.tool-icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#263d68,#332750);box-shadow:inset 0 1px #ffffff22,0 8px 20px #0002}
+.footer{color:#647696;letter-spacing:1px}
+/* Keep touch targets comfortable on phones. */
+@media(max-width:760px){
+ .app{padding:10px 10px 25px}.layout{grid-template-columns:minmax(0,1fr);gap:11px}
+ .sidebar{display:flex;gap:5px;overflow-x:auto;position:static;padding:8px;border-radius:15px;scrollbar-width:none}
+ .sidebar::-webkit-scrollbar{display:none}.nav{flex:0 0 auto;display:flex;gap:6px;padding:9px 10px;font-size:10px}
+ .nav span{width:21px;height:21px;font-size:13px}.hero{padding:22px;min-height:174px;border-radius:19px}
+ .hero h1{font-size:22px;max-width:68%}.hero p{max-width:65%;font-size:11px}.hero-orb{width:116px;height:116px;right:4%;top:29px}
+ .topbar{border-radius:17px}.logo{font-size:19px}.status{font-size:8px;letter-spacing:1.5px}
+ .panel{padding:14px;border-radius:16px}.card{padding:14px;border-radius:15px}
+ .section-title{margin:21px 0 11px;font-size:13px}
+}
+@media(max-width:420px){
+ .app{padding:8px}.topbar{padding:11px 12px}.logo{font-size:17px;letter-spacing:3px}.logo:before{width:29px;height:29px;margin-right:7px}
+ .clock{font-size:16px}.hero h1{font-size:20px}.hero-orb{width:94px;height:94px;top:37px;right:3%}
+ .grid{gap:9px}.card{padding:12px}.big{font-size:23px}.nav{font-size:9px;padding:8px}.nav span{width:19px;height:19px}
+}
+
+
+/* ===== NEBULA 9.1 · clean productivity interface ===== */
+:root{--bg:#0d111b;--panel:#151c29;--panel2:#1c2637;--line:#ffffff14;--text:#edf2fa;--muted:#9aa8bc;--blue:#668cff;--purple:#8b7cf6;--cyan:#74b8ff;--good:#55c99a;--danger:#f07d8d}
+body{background:#0d111b;letter-spacing:0}
+.app{max-width:1180px;padding:16px}
+.topbar{background:#151c29;border:1px solid #ffffff14;border-radius:14px;box-shadow:none;backdrop-filter:none}
+.logo{letter-spacing:1px;font-size:20px}.logo span{font-size:12px;letter-spacing:0;color:var(--muted)}
+.status{letter-spacing:0;font-size:11px}
+.layout{grid-template-columns:178px minmax(0,1fr);gap:14px;margin-top:14px}
+.sidebar,.panel{background:#151c29;border:1px solid #ffffff12;border-radius:14px;backdrop-filter:none;box-shadow:none}
+.sidebar{padding:10px;top:10px}
+.side-title{font-size:11px;padding:9px;color:#7f8da3}
+.nav{font-size:13px;padding:11px 10px;border-radius:9px;margin:2px 0;transition:background .15s}
+.nav:hover{transform:none;background:#202c40}
+.nav.active{background:#263a5b;border:1px solid #668cff35;box-shadow:none;color:#fff}
+.nav span{margin-right:8px}
+.section-title{font-size:15px;letter-spacing:0;margin:18px 0 10px}
+.panel{padding:16px;margin-top:12px}
+.card{background:#151c29;border:1px solid #ffffff12;border-radius:12px;box-shadow:none}
+.btn{background:#5279d9;box-shadow:none;border-radius:9px;transition:background .15s}
+.btn:hover{filter:brightness(1.08);transform:none}
+.btn.secondary{background:#222e41;border:1px solid #ffffff16}
+input,textarea,select{background:#0f1724;border-color:#ffffff1c;border-radius:9px}
+input:focus,textarea:focus,select:focus{border-color:#668cff;box-shadow:0 0 0 2px #668cff20}
+.task-row{background:#111925;border-radius:10px}
+.chatbox{background:#0f1724}
+.msg.user{background:#29436d}.msg.ai{background:#1b2738}
+.ai-head{background:#19263a}
+.ai-mark{background:#5279d9;box-shadow:none;border-radius:10px}
+.ai-meta{background:#111925}
+.ai-meta-item{background:#151e2c}
+.ai-compose{background:#151c29}
+.ai-info{background:#111925}
+.hero{background:#19263a;border:1px solid #ffffff12;box-shadow:none}
+.hero-orb,.planet-area,.orbit,.planet,.satellite{display:none!important}
+.footer{display:none}
+@media(max-width:760px){.app{padding:9px}.layout{grid-template-columns:1fr;gap:9px}.sidebar{position:static;display:flex;overflow-x:auto;gap:3px;padding:6px}.nav{white-space:nowrap;flex-shrink:0;padding:10px 11px}.side-title{display:none}.topbar{padding:11px 13px}}
+
+
+/* ===== NEBULA 9.2 · HOME WORKSPACE ===== */
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 22px;background:#19263a;border:1px solid #ffffff12;border-radius:14px}
+.home-welcome-main{min-width:0;flex:1}.home-clock-wrap{padding:10px 16px;border-left:1px solid #ffffff18;border-right:1px solid #ffffff18;text-align:center;min-width:190px}.home-clock{font-size:42px;font-weight:850;letter-spacing:2px;font-variant-numeric:tabular-nums;color:#eaf0ff}.home-clock-date{font-size:10px;color:var(--muted);margin-top:4px}.home-new-task{flex:0 0 auto}
+@media(max-width:760px){.home-clock-wrap{border:0;border-top:1px solid #ffffff18;border-bottom:1px solid #ffffff18;padding:10px 0;min-width:0;width:100%;text-align:left}.home-clock{font-size:35px}.home-welcome .home-new-task{width:100%}}
+.home-eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:700}
+.home-welcome h1{font-size:25px;margin:8px 0 5px}.home-welcome p{margin:0;color:var(--muted);font-size:12px}
+.home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.home-stat{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+.home-stat span,.home-stat small{display:block;color:var(--muted);font-size:11px}.home-stat strong{display:block;font-size:27px;margin:8px 0 5px;font-weight:800}
+.home-columns{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}.home-section{padding:16px;min-width:0}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.home-section-head h2{font-size:15px;margin:0 0 5px}.home-section-head p{font-size:11px;color:var(--muted);margin:0}
+.text-btn{background:none;border:0;color:var(--cyan);font-size:11px;cursor:pointer;white-space:nowrap;padding:7px}
+.home-preview{display:grid;gap:8px}.home-preview-row{display:flex;align-items:center;gap:9px;padding:10px;background:#0f1724;border:1px solid var(--line);border-radius:9px;min-width:0}
+.home-preview-row .preview-main{min-width:0;flex:1}.home-preview-row b{font-size:12px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-preview-row small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.home-check{width:17px;height:17px;accent-color:var(--good);flex:0 0 auto}.home-empty{padding:17px 10px;color:var(--muted);font-size:11px;text-align:center;background:#0f1724;border-radius:9px}
+.home-shortcut-title{margin:18px 2px 10px}.home-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.home-shortcut{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--text);cursor:pointer}
+.home-shortcut span{font-size:21px;color:var(--cyan)}.home-shortcut b{font-size:12px}.home-shortcut small{font-size:10px;color:var(--muted)}.home-shortcut:hover{border-color:#668cff88;background:var(--panel2)}
+@media(max-width:760px){.home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.home-columns{grid-template-columns:1fr}.home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.home-welcome{padding:18px}.home-welcome h1{font-size:21px}}
+@media(max-width:420px){.home-welcome{align-items:flex-start;flex-direction:column}.home-welcome .btn{width:100%}.home-stat{padding:13px}.home-stat strong{font-size:24px}}
+
+/* ===== NEBULA 9.5 · LOCK-SCREEN STYLE HOME CLOCK ===== */
+.home-welcome{
+  position:relative;
+  min-height:300px;
+  padding:34px 22px 28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  text-align:center;
+  overflow:hidden;
+}
+.home-clock-wrap{
+  order:-1;
+  width:100%;
+  min-width:0;
+  padding:0;
+  border:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  text-align:center;
+}
+.home-clock-date{
+  order:-1;
+  margin:0 0 2px;
+  font-size:13px;
+  letter-spacing:1px;
+  color:#aab8cf;
+}
+.home-clock{
+  font-size:clamp(64px, 10vw, 92px);
+  line-height:1.04;
+  font-weight:650;
+  letter-spacing:1px;
+  font-variant-numeric:tabular-nums;
+  color:#f2f5ff;
+  text-shadow:0 4px 24px #8aaaff22;
+}
+.home-welcome-main{flex:0 0 auto;min-width:0}
+.home-eyebrow{font-size:10px;letter-spacing:2.5px}
+.home-welcome h1{font-size:22px;margin:7px 0 4px}
+.home-welcome p{font-size:12px}
+.home-new-task{flex:0 0 auto;margin-top:2px}
+@media(max-width:760px){
+  .home-welcome{
+    min-height:265px;
+    padding:30px 16px 22px;
+    gap:11px;
+  }
+  .home-clock-wrap{
+    width:100%;
+    border:0;
+    padding:0;
+    text-align:center;
+  }
+  .home-clock{font-size:clamp(58px, 15vw, 76px);letter-spacing:0}
+  .home-clock-date{font-size:12px}
+  .home-welcome-main{text-align:center}
+  .home-welcome h1{font-size:20px}
+  .home-welcome .home-new-task{width:auto;min-width:132px}
+}
+@media(max-width:380px){
+  .home-clock{font-size:56px}
+  .home-welcome{min-height:245px}
+}
+
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.form-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}.form-grid .full{grid-column:1/-1}.form-grid input{width:100%;min-width:0}.model-hub-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px}.model-hub-item .small{margin-top:4px}.model-hub-item button{flex:0 0 auto}@media(max-width:520px){.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.model-hub-item{align-items:flex-start}}
+
+
+/* NEBULA 10.12: restore the original NEBULA 10.4 AI mark */
+#ai .ai-mark{
+  width:46px;height:46px;border-radius:16px;font-size:22px;
+  display:grid;place-items:center;color:#f6fbff;
+  background:linear-gradient(145deg,#68dce6,#718df4 55%,#b47be9);
+  box-shadow:0 8px 26px #718dff55,inset 0 1px #ffffff90;
+  border:0;overflow:visible;
+}
+#ai .ai-mark .dawn-emblem{display:none!important}
+
+</style>
+
+<style id="nebula-10-4-chat-bold">
+/* NEBULA 10.4：提升 AI 对话正文可读性与字重 */
+.msg{font-size:16px;font-weight:600;line-height:1.85;padding:14px 16px}
+.msg strong{font-weight:800}
+@media(max-width:760px){.msg{font-size:15px;font-weight:600;line-height:1.85;padding:13px 15px}}
+</style>
+
+<style id="nebula-10-5-voice-style">
+.voice-panel{border-color:#668cff35;background:linear-gradient(145deg,#18243a,#151c29)}
+.voice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.voice-choice{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border-radius:11px;border:1px solid #ffffff20;background:#101a2a;color:#edf2fa;cursor:pointer;min-height:76px}
+.voice-choice b{font-size:13px}.voice-choice small{font-size:10px;color:#9aa8bc}
+.voice-choice.active{border-color:#7798ff;background:#25385b;box-shadow:0 0 0 2px #668cff22}
+.voice-endpoint{margin-top:13px}.voice-endpoint label{display:block;font-size:11px;margin-bottom:7px}.voice-endpoint small{display:block;color:var(--muted);font-size:10px;line-height:1.7;margin-top:6px;overflow-wrap:anywhere}
+.voice-status{font-size:11px;line-height:1.7;color:#a9c7ff;min-height:22px;margin-top:10px;overflow-wrap:anywhere}
+.msg-actions button.speaking{color:#8ec7ff}
+@media(max-width:420px){.voice-grid{grid-template-columns:1fr}.voice-choice{min-height:64px}}
+</style>
+
+
+<style id="nebula-poxiaochendong-ui-11">
+/* 破晓晨冬 · AI 对话界面视觉升级（仅调整呈现，不改接口与交互） */
+#ai.page{max-width:1120px;margin-inline:auto}
+#ai>.section-title{
+  display:flex;align-items:center;gap:10px;margin:2px 0 14px;
+  color:#dbe7ff;font-size:13px;font-weight:750;letter-spacing:.08em
+}
+#ai>.section-title:before{
+  content:"";width:4px;height:17px;border-radius:8px;
+  background:linear-gradient(180deg,#80e5ef,#8d9dff,#bd8af4);
+  box-shadow:0 0 16px #8ba5ff88
+}
+#ai .ai-shell{
+  position:relative;border:1px solid #9aafff25;border-radius:22px;
+  background:linear-gradient(145deg,#0c1425 0%,#0a1020 58%,#101329 100%);
+  box-shadow:0 24px 70px #02061188,inset 0 1px #ffffff0b;
+}
+#ai .ai-head{
+  position:relative;isolation:isolate;min-height:82px;padding:18px 22px;
+  background:
+    radial-gradient(ellipse at 8% 0%,#70d8e52a,transparent 45%),
+    radial-gradient(ellipse at 88% 10%,#a77aff25,transparent 42%),
+    linear-gradient(110deg,#152641,#191a35 72%,#201934);
+  border-bottom:1px solid #a8baff20
+}
+#ai .ai-brand{gap:13px}
+#ai .ai-mark{
+  width:46px;height:46px;border-radius:16px;font-size:22px;
+  color:#f6fbff;background:linear-gradient(145deg,#68dce6,#718df4 55%,#b47be9);
+  box-shadow:0 8px 26px #718dff55,inset 0 1px #ffffff90
+}
+#ai .ai-title{font-size:17px;letter-spacing:.04em;color:#f2f5ff}
+#ai .ai-subtitle{font-size:11px;color:#aebddd;letter-spacing:.04em}
+#ai .ai-subtitle:before{
+  content:"";display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;
+  border-radius:50%;background:#72dfbd;box-shadow:0 0 9px #72dfbd
+}
+#ai .ai-head-actions{gap:10px}
+#ai .model-pill{
+  padding:6px 9px 6px 11px;border:1px solid #a7baff30;
+  background:#080f20a8;border-radius:12px;backdrop-filter:blur(12px)
+}
+#ai .model-select{max-width:175px;background:transparent;border:0;color:#e3eaff;font-size:11px}
+#ai .icon-btn{
+  width:38px;height:38px;border:1px solid #a7baff30;border-radius:12px;
+  background:#ffffff0a;color:#dbe6ff;transition:.2s
+}
+#ai .icon-btn:hover{background:#ffffff16;transform:translateY(-1px)}
+#ai .ai-meta{
+  gap:0;padding:12px 20px;background:#0b1324;
+  border-bottom:1px solid #a8baff12
+}
+#ai .ai-meta-item{
+  padding:7px 13px;border:0;border-right:1px solid #a8baff18;
+  border-radius:0;background:transparent
+}
+#ai .ai-meta-item:last-child{border-right:0}
+#ai .ai-meta-label{font-size:9px;color:#8193b5;letter-spacing:.08em}
+#ai .ai-meta-value{font-size:11px;color:#d9e4ff;font-weight:650}
+#ai .chatbox{
+  height:min(58vh,620px);min-height:360px;padding:25px clamp(14px,4vw,38px);
+  background:
+    radial-gradient(ellipse at 50% 0%,#435b9a1c,transparent 62%),
+    radial-gradient(ellipse at 100% 80%,#7550a00c,transparent 50%),
+    #080f1d;
+  scrollbar-color:#435477 transparent;scrollbar-width:thin
+}
+#ai .empty{
+  max-width:540px;margin:38px auto;padding:28px 25px 25px;
+  border:1px solid #a8baff20;border-radius:22px;text-align:center;
+  background:linear-gradient(145deg,#172640c9,#17182fc9);
+  box-shadow:0 18px 50px #0003,inset 0 1px #ffffff0a;
+  line-height:1.9;color:#aebddd
+}
+#ai .empty:before{
+  content:"✦";display:grid;place-items:center;width:54px;height:54px;
+  margin:0 auto 15px;border-radius:18px;font-size:25px;color:#f5fbff;
+  background:linear-gradient(145deg,#5fd2df,#7188ed 55%,#a875dc);
+  box-shadow:0 8px 28px #728dff55
+}
+#ai .empty strong{font-size:20px;color:#f0f4ff;letter-spacing:.03em;margin-bottom:8px}
+#ai .msg-wrap{max-width:min(88%,780px);margin:15px 0}
+#ai .msg{
+  padding:13px 16px;border-radius:17px;font-size:13px;line-height:1.8;
+  box-shadow:0 8px 24px #0002
+}
+#ai .msg.user{
+  background:linear-gradient(135deg,#385b91,#414078);
+  border:1px solid #b4c7ff24;border-bottom-right-radius:6px
+}
+#ai .msg.ai{
+  background:linear-gradient(145deg,#172943,#1c2039);
+  border:1px solid #9bb8e92b;border-bottom-left-radius:6px
+}
+#ai .msg pre{border:1px solid #9bb8ff18;border-radius:12px;line-height:1.6}
+#ai .msg code{border-radius:5px;color:#b9e8f1}
+#ai .msg-actions{opacity:.78}
+#ai .ai-compose{
+  padding:14px clamp(12px,3vw,24px) 15px;
+  background:linear-gradient(180deg,#0e1729,#0c1424);
+  border-top:1px solid #9db4ff20
+}
+#ai .quick-prompts{gap:8px;padding:0 0 12px}
+#ai .quick-prompt{
+  padding:8px 12px;border-radius:11px;font-size:10px;
+  color:#c8d6f5;background:#16233a;border:1px solid #9eb5ef25;
+  transition:all .18s
+}
+#ai .quick-prompt:hover{transform:translateY(-1px);background:#223454;border-color:#9eb5ef55}
+#ai .image-attach-row{margin:4px 0 8px}
+#ai .image-attach-btn{
+  border-radius:10px;padding:7px 11px;background:#19263b;border:1px solid #9eb5ef30
+}
+#ai .chat-input{
+  padding:7px 8px 7px 13px;border-radius:17px;
+  background:#080f1d;border:1px solid #819bd34a;
+  box-shadow:0 8px 28px #0003;gap:9px
+}
+#ai .chat-input:focus-within{
+  border-color:#8ba9ff;box-shadow:0 0 0 3px #819cff18,0 8px 28px #0003
+}
+#ai .chat-input textarea{
+  min-height:46px;padding:12px 4px;color:#e8efff;font-size:13px;line-height:1.6
+}
+#ai .chat-input textarea::placeholder{color:#7182a2}
+#ai .send-btn{
+  min-width:82px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,#658ce9,#8c70df);
+  box-shadow:0 5px 18px #7188e944;font-weight:750
+}
+#ai .stop-btn{border-radius:11px}
+#ai .ai-footnote{margin-top:11px;color:#7485a5;font-size:10px}
+#ai .ai-foot-actions{gap:12px}
+#ai .ai-foot-actions select{
+  max-width:165px;padding:6px 9px;border-radius:9px;
+  background:#111d31;border:1px solid #91a9dc2c;color:#b9c9e9
+}
+#ai .text-btn{color:#9db6f6}
+#ai .ai-info{
+  margin:13px 18px 12px;padding:13px 15px;border-radius:14px;
+  background:#ffffff04;border:1px solid #a8baff16
+}
+#ai .ai-info strong{font-size:11px;color:#c7d5f3}
+#ai .ai-info p{font-size:10px;line-height:1.85;color:#8595b3}
+#ai .ai-shell>div[style*="text-align:right"]{padding:0 18px 17px!important}
+#ai .ai-shell>div[style*="text-align:right"] .btn{border-radius:10px}
+@media(max-width:620px){
+  #ai .ai-head{align-items:center;padding:13px}
+  #ai .ai-title{font-size:15px}
+  #ai .ai-mark{width:40px;height:40px}
+  #ai .ai-meta{padding:9px 7px}
+  #ai .ai-meta-item{padding:6px 8px}
+  #ai .ai-meta-label{font-size:8px}
+  #ai .ai-meta-value{font-size:9px}
+  #ai .chatbox{height:54vh;min-height:310px;padding:16px 11px}
+  #ai .empty{margin:22px auto;padding:23px 15px}
+  #ai .empty strong{font-size:17px}
+  #ai .msg-wrap{max-width:94%}
+  #ai .msg{font-size:12px;padding:11px 13px}
+  #ai .ai-compose{padding:10px}
+  #ai .quick-prompts{margin-right:-2px}
+  #ai .chat-input{padding:6px 6px 6px 10px}
+  #ai .send-btn{min-width:65px;height:42px;padding:8px}
+  #ai .ai-footnote{align-items:flex-start}
+  #ai .ai-foot-actions{flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-width:390px){
+  #ai .model-select{max-width:112px;font-size:9px}
+  #ai .ai-meta-item{padding-inline:5px}
+  #ai .ai-meta-value{font-size:8px}
+  #ai .ai-foot-actions select{max-width:130px}
+}
+</style>
+
+<style id="nebula-dawn-emblem-12">
+/* 破晓晨冬专属标志：晨光越过冬日地平线 */
+#ai .ai-mark{display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#152a43,#202442 62%,#29213e);border:1px solid #c2eaff35;box-shadow:0 8px 28px #6a9fe944,inset 0 1px #ffffff22}
+
+@media(max-width:620px){}
+</style>
+
+<style id="nebula-10-14-premium-ui">
+/* NEBULA 10.17 · Premium interface polish — visual-only overrides */
+#ai.page{max-width:1180px;padding-bottom:22px}
+#ai>.section-title{font-size:12px;letter-spacing:.16em;color:#aebfe4;margin:4px 0 16px}
+#ai>.section-title:before{width:3px;height:19px;border-radius:4px;box-shadow:0 0 18px #8de6f4aa}
+#ai .ai-shell{
+  overflow:hidden;border:1px solid #9bbcff38;border-radius:25px;
+  background:linear-gradient(145deg,#0c1629 0%,#0a1020 52%,#111329 100%);
+  box-shadow:0 28px 90px #02061199,0 0 0 1px #ffffff05,inset 0 1px #ffffff12;
+}
+#ai .ai-head{
+  min-height:88px;padding:19px 23px;
+  background:
+    radial-gradient(ellipse at 12% -25%,#70e3ed38,transparent 48%),
+    radial-gradient(ellipse at 92% 0%,#ad85ff30,transparent 42%),
+    linear-gradient(112deg,#142944 0%,#171d39 58%,#211936 100%);
+  border-bottom:1px solid #a8c5ff25;
+}
+#ai .ai-brand{gap:14px}
+#ai .ai-mark{
+  width:49px;height:49px;border-radius:17px;font-size:24px;
+  background:linear-gradient(145deg,#69dce7 0%,#718df4 53%,#b47be9 100%);
+  border:1px solid #ffffff55;
+  box-shadow:0 9px 30px #728fff55,inset 0 1px 1px #ffffffa8,0 0 0 5px #8eaaff0b;
+}
+#ai .ai-title{font-size:18px;font-weight:800;letter-spacing:.055em}
+#ai .ai-subtitle{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#b8c8e8}
+#ai .ai-subtitle:before{width:6px;height:6px;box-shadow:0 0 12px #72dfbd}
+#ai .ai-head-actions{gap:11px}
+#ai .model-pill{
+  min-height:40px;padding:7px 11px;border-radius:13px;
+  border:1px solid #b3c8ff3b;background:#071225a8;
+  box-shadow:inset 0 1px #ffffff0a,0 5px 20px #02081744;
+}
+#ai .model-dot{box-shadow:0 0 10px currentColor}
+#ai .model-select{font-size:11px;font-weight:650;letter-spacing:.01em}
+#ai .icon-btn{
+  width:40px;height:40px;border-radius:13px;border:1px solid #b3c8ff38;
+  background:linear-gradient(145deg,#ffffff13,#ffffff05);
+  box-shadow:inset 0 1px #ffffff0c;transition:transform .2s,border-color .2s,background .2s;
+}
+#ai .icon-btn:hover{transform:translateY(-2px);border-color:#b7caff88;background:#ffffff18}
+#ai .ai-meta{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  padding:13px 18px;background:#0a1325;border-bottom:1px solid #a8baff18;
+}
+#ai .ai-meta-item{
+  min-width:0;padding:10px 12px;border:1px solid #9dbaff20;border-radius:13px;
+  background:linear-gradient(135deg,#ffffff09,#ffffff02);
+  box-shadow:inset 0 1px #ffffff08;
+}
+#ai .ai-meta-item:last-child{border:1px solid #9dbaff20}
+#ai .ai-meta-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8196bc}
+#ai .ai-meta-value{font-size:11px;line-height:1.5;color:#e1eaff;font-weight:700;margin-top:6px}
+#ai .chatbox{
+  position:relative;height:min(59vh,660px);min-height:380px;padding:28px clamp(16px,5vw,48px);
+  background:
+    radial-gradient(ellipse at 50% -8%,#5777bd24,transparent 58%),
+    radial-gradient(ellipse at 100% 90%,#8e62c314,transparent 48%),
+    linear-gradient(180deg,#080f1d,#0a1120 65%,#0a1020);
+}
+#ai .chatbox:after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(#b7caff 0.55px,transparent .55px);
+  background-size:24px 24px;mask-image:linear-gradient(180deg,#000,transparent 75%);
+}
+#ai .empty{
+  position:relative;z-index:1;max-width:570px;margin:42px auto;padding:31px 28px 27px;
+  border:1px solid #a8c4ff2b;border-radius:24px;
+  background:linear-gradient(145deg,#172943e8,#171a32e8);
+  box-shadow:0 22px 65px #0005,inset 0 1px #ffffff12,0 0 45px #7596ff0b;
+  backdrop-filter:blur(16px);font-size:12px;line-height:2;color:#b8c7e5;
+}
+#ai .empty:before{
+  width:58px;height:58px;border-radius:20px;margin-bottom:17px;
+  background:linear-gradient(145deg,#69dce7,#718df4 55%,#b47be9);
+  box-shadow:0 10px 30px #718dff66,inset 0 1px #ffffffaa;
+}
+#ai .empty strong{display:block;font-size:21px;letter-spacing:.04em;margin-bottom:7px}
+#ai .msg-wrap{position:relative;z-index:1;max-width:min(86%,820px);margin:17px 0}
+#ai .msg{
+  padding:14px 17px;border-radius:18px;font-size:13px;line-height:1.9;
+  box-shadow:0 10px 28px #0003;
+}
+#ai .msg.user{
+  background:linear-gradient(135deg,#365d98,#47447f);
+  border:1px solid #b9d0ff38;border-bottom-right-radius:6px;
+}
+#ai .msg.ai{
+  background:linear-gradient(145deg,#172b43,#1b2038);
+  border:1px solid #a6c4f13a;border-bottom-left-radius:6px;
+}
+#ai .msg-actions{padding:7px 7px 0;gap:13px}
+#ai .msg-actions button{font-size:10px;color:#91a9d3;transition:color .18s}
+#ai .msg-actions button:hover{color:#d7e5ff}
+#ai .ai-compose{
+  position:relative;padding:15px clamp(13px,3vw,25px) 16px;
+  background:linear-gradient(180deg,#101a2d,#0d1628);
+  border-top:1px solid #a8c5ff24;
+}
+#ai .quick-prompts{gap:8px;padding-bottom:13px}
+#ai .quick-prompt{
+  padding:8px 13px;border-radius:999px;font-size:10px;font-weight:650;
+  color:#cbd9f7;background:linear-gradient(135deg,#1b2b45,#172239);
+  border:1px solid #a8c5ff2c;box-shadow:inset 0 1px #ffffff0a;
+  transition:transform .18s,border-color .18s,background .18s;
+}
+#ai .quick-prompt:hover{transform:translateY(-2px);background:#263b5c;border-color:#a8c5ff70}
+#ai .image-attach-row{margin:3px 0 9px}
+#ai .image-attach-btn{
+  padding:7px 12px;border-radius:10px;color:#c9d9f6;
+  background:#192a43;border:1px solid #a8c5ff38;
+}
+#ai .image-preview-row{
+  border:1px solid #a8c5ff35;border-radius:13px;background:#17243a;
+  padding:9px 11px;margin-bottom:9px;
+}
+#ai .chat-input{
+  padding:8px 9px 8px 15px;border-radius:19px;
+  background:linear-gradient(145deg,#080f1e,#0b1426);
+  border:1px solid #8da9e45c;box-shadow:0 10px 32px #0004,inset 0 1px #ffffff08;
+  gap:10px;transition:border-color .2s,box-shadow .2s;
+}
+#ai .chat-input:focus-within{
+  border-color:#9ab5ff;box-shadow:0 0 0 4px #819cff17,0 12px 34px #0005;
+}
+#ai .chat-input textarea{min-height:48px;padding:12px 4px;color:#edf3ff;font-size:13px}
+#ai .chat-input textarea::placeholder{color:#7e90b2}
+#ai .send-btn{
+  min-width:88px;height:46px;border-radius:14px;
+  background:linear-gradient(135deg,#5c91ed,#8275e8 58%,#a16ed6);
+  border:1px solid #d4e1ff38;box-shadow:0 7px 22px #7188e955,inset 0 1px #ffffff45;
+  font-size:12px;font-weight:800;letter-spacing:.04em;transition:transform .18s,filter .18s;
+}
+#ai .send-btn:hover{transform:translateY(-2px);filter:brightness(1.09)}
+#ai .stop-btn{height:44px;border-radius:12px}
+#ai .ai-footnote{margin-top:12px;color:#8294b5;font-size:10px}
+#ai .ai-foot-actions{gap:14px}
+#ai .ai-foot-actions select{
+  max-width:175px;padding:7px 10px;border-radius:10px;
+  background:#14223a;border:1px solid #9bb7ed35;color:#c8d7f5;
+}
+#ai .text-btn{color:#a9c1ff;font-size:10px}
+#ai .ai-shell>div[style*="text-align:right"]{padding:0 20px 18px!important}
+#ai .ai-shell>div[style*="text-align:right"] .btn{
+  border-radius:11px;background:#ffffff08;border:1px solid #a8baff28;color:#aebfe0;
+}
+@media(max-width:620px){
+  #ai .ai-shell{border-radius:19px}
+  #ai .ai-head{min-height:72px;padding:12px 13px}
+  #ai .ai-mark{width:41px;height:41px;border-radius:14px}
+  #ai .ai-title{font-size:15px}
+  #ai .ai-subtitle{font-size:9px}
+  #ai .ai-head-actions{gap:6px}
+  #ai .model-pill{min-height:36px;padding:5px 7px}
+  #ai .icon-btn{width:36px;height:36px}
+  #ai .ai-meta{gap:6px;padding:9px 8px}
+  #ai .ai-meta-item{padding:8px 7px;border-radius:10px}
+  #ai .ai-meta-label{font-size:8px}
+  #ai .ai-meta-value{font-size:9px;overflow-wrap:anywhere}
+  #ai .chatbox{height:55vh;min-height:315px;padding:16px 11px}
+  #ai .empty{margin:23px auto;padding:24px 15px;border-radius:19px}
+  #ai .empty strong{font-size:18px}
+  #ai .msg-wrap{max-width:95%;margin:13px 0}
+  #ai .msg{font-size:12px;padding:11px 13px;line-height:1.85}
+  #ai .ai-compose{padding:11px 10px 12px}
+  #ai .quick-prompts{gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:0 0 11px}
+  #ai .quick-prompt{white-space:nowrap;padding:7px 11px;font-size:9px}
+  #ai .chat-input{padding:6px 6px 6px 10px;border-radius:15px}
+  #ai .chat-input textarea{min-height:43px;font-size:12px}
+  #ai .send-btn{min-width:65px;height:41px;border-radius:11px;font-size:11px}
+  #ai .ai-footnote{gap:8px;align-items:flex-start;font-size:9px}
+  #ai .ai-foot-actions{gap:9px;flex-wrap:wrap;justify-content:flex-end}
+}
+@media(max-width:390px){
+  #ai .model-select{max-width:105px;font-size:9px}
+  #ai .ai-meta{grid-template-columns:1fr 1fr}
+  #ai .ai-meta-item:nth-child(2){display:none}
+  #ai .ai-meta-value{font-size:9px}
+}
+</style>
+
+<meta name="nebula-version" content="10.17">
+
+<style id="nebula-10-15-liquid-glass">
+/* NEBULA 10.17 · Softer Liquid Glass */
+#ai.page{
+  --lg-line:rgba(202,222,255,.22);
+  --lg-soft:rgba(170,198,255,.075);
+  --lg-glow:rgba(123,177,255,.19);
+}
+#ai .ai-shell{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(211,229,255,.24)!important;
+  border-radius:30px!important;
+  background:
+    radial-gradient(120% 85% at 0% 0%,rgba(116,211,239,.14),transparent 52%),
+    radial-gradient(95% 75% at 100% 0%,rgba(171,143,255,.16),transparent 55%),
+    linear-gradient(145deg,rgba(19,34,58,.84),rgba(12,18,36,.88) 55%,rgba(27,22,49,.86))!important;
+  box-shadow:0 30px 90px rgba(0,4,18,.48),0 0 0 1px rgba(255,255,255,.035),
+    inset 0 1px 1px rgba(255,255,255,.22),inset 0 -1px 0 rgba(158,193,255,.08)!important;
+  backdrop-filter:blur(28px) saturate(155%);
+  -webkit-backdrop-filter:blur(28px) saturate(155%);
+}
+#ai .ai-shell:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(128deg,rgba(255,255,255,.13),transparent 23%,transparent 72%,rgba(173,198,255,.08));
+  opacity:.75;
+}
+#ai .ai-head{
+  position:relative;overflow:hidden;
+  border-bottom:1px solid rgba(218,231,255,.16)!important;
+  background:
+    radial-gradient(ellipse at 12% -35%,rgba(117,226,239,.28),transparent 55%),
+    radial-gradient(ellipse at 95% 0%,rgba(180,151,255,.25),transparent 48%),
+    linear-gradient(115deg,rgba(31,61,91,.68),rgba(35,39,75,.66) 55%,rgba(53,37,78,.64))!important;
+  backdrop-filter:blur(22px) saturate(165%);
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+}
+#ai .ai-head:after{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+  opacity:.6;pointer-events:none;
+}
+#ai .ai-mark{
+  border-radius:18px!important;
+  box-shadow:0 10px 30px rgba(111,151,255,.42),inset 0 1px 1px rgba(255,255,255,.75),
+    0 0 0 6px rgba(188,214,255,.055)!important;
+}
+#ai .model-pill,#ai .icon-btn{
+  border:1px solid rgba(220,234,255,.23)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.045))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 7px 20px rgba(0,5,20,.16)!important;
+  backdrop-filter:blur(18px) saturate(155%);
+  -webkit-backdrop-filter:blur(18px) saturate(155%);
+}
+#ai .model-pill{border-radius:999px!important}
+#ai .icon-btn{border-radius:15px!important}
+#ai .ai-meta{
+  background:rgba(8,17,34,.32)!important;
+  border-bottom:1px solid rgba(220,234,255,.12)!important;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+#ai .ai-meta-item{
+  border:1px solid rgba(218,232,255,.19)!important;
+  border-radius:17px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 22px rgba(0,4,18,.12)!important;
+  backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%);
+}
+#ai .chatbox{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(112,199,231,.10),transparent 50%),
+    radial-gradient(ellipse at 100% 100%,rgba(164,122,235,.12),transparent 48%),
+    linear-gradient(180deg,rgba(9,17,33,.76),rgba(10,16,31,.72))!important;
+}
+#ai .chatbox:after{opacity:.10!important}
+#ai .empty{
+  border:1px solid rgba(220,234,255,.22)!important;
+  border-radius:29px!important;
+  background:linear-gradient(145deg,rgba(43,68,101,.54),rgba(30,35,68,.48))!important;
+  box-shadow:0 25px 70px rgba(0,4,18,.24),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  backdrop-filter:blur(25px) saturate(155%);-webkit-backdrop-filter:blur(25px) saturate(155%);
+}
+#ai .msg{
+  border-radius:23px!important;
+  backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);
+  box-shadow:0 12px 28px rgba(0,4,18,.18),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+#ai .msg.user{
+  border:1px solid rgba(202,223,255,.27)!important;
+  border-bottom-right-radius:9px!important;
+  background:linear-gradient(135deg,rgba(75,128,195,.78),rgba(105,91,170,.72))!important;
+}
+#ai .msg.ai{
+  border:1px solid rgba(213,230,255,.20)!important;
+  border-bottom-left-radius:9px!important;
+  background:linear-gradient(145deg,rgba(38,65,91,.68),rgba(43,42,77,.64))!important;
+}
+#ai .ai-compose{
+  border-top:1px solid rgba(220,234,255,.17)!important;
+  background:linear-gradient(180deg,rgba(22,34,57,.68),rgba(14,24,43,.78))!important;
+  backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);
+}
+#ai .quick-prompt,#ai .image-attach-btn{
+  border:1px solid rgba(218,233,255,.22)!important;
+  border-radius:999px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.045))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 6px 16px rgba(0,4,18,.13)!important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+#ai .chat-input{
+  border:1px solid rgba(210,229,255,.29)!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,rgba(5,13,28,.72),rgba(19,29,51,.72))!important;
+  box-shadow:0 14px 34px rgba(0,4,18,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);
+}
+#ai .chat-input:focus-within{
+  border-color:rgba(177,207,255,.72)!important;
+  box-shadow:0 0 0 4px rgba(130,164,255,.13),0 16px 38px rgba(0,4,18,.26),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+#ai .send-btn{
+  border-radius:17px!important;
+  background:linear-gradient(135deg,rgba(102,178,229,.94),rgba(119,129,231,.94) 58%,rgba(174,126,226,.94))!important;
+  border:1px solid rgba(235,244,255,.36)!important;
+  box-shadow:0 8px 22px rgba(105,132,235,.32),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+#ai .ai-footnote{color:rgba(190,207,235,.68)!important}
+#ai .ai-foot-actions select{
+  border-radius:999px!important;border:1px solid rgba(218,233,255,.22)!important;
+  background:rgba(255,255,255,.075)!important;
+}
+#ai .ai-shell .btn{border-radius:14px}
+@media(max-width:620px){
+  #ai .ai-shell{border-radius:23px!important}
+  #ai .ai-head{border-radius:23px 23px 0 0}
+  #ai .empty{border-radius:24px!important}
+  #ai .msg{border-radius:19px!important}
+  #ai .msg.user{border-bottom-right-radius:8px!important}
+  #ai .msg.ai{border-bottom-left-radius:8px!important}
+  #ai .chat-input{border-radius:20px!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #ai .ai-shell,#ai .ai-head,#ai .ai-meta-item,#ai .empty,#ai .msg,#ai .ai-compose,#ai .chat-input{
+    background-color:#17243b!important;
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  #ai .ai-shell,#ai .msg,#ai .quick-prompt,#ai .icon-btn,#ai .send-btn{transition:all .22s ease}
+  #ai .msg:hover{transform:translateY(-1px)}
+}
+</style>
+
+
+<style id="nebula-10-16-global-liquid-glass">
+/* NEBULA 10.17 · Global Liquid Glass Design System */
+:root{
+  --nebula-glass-bg:rgba(22,34,57,.66);
+  --nebula-glass-bg-strong:rgba(17,28,49,.84);
+  --nebula-glass-line:rgba(211,229,255,.19);
+  --nebula-glass-highlight:rgba(255,255,255,.17);
+  --nebula-glass-shadow:0 14px 38px rgba(0,5,22,.20),inset 0 1px 0 rgba(255,255,255,.11);
+  --nebula-radius-xl:26px;
+  --nebula-radius-lg:20px;
+  --nebula-radius-md:15px;
+  --nebula-radius-pill:999px;
+}
+/* Shared surfaces */
+.page .card,.page .panel,.page .section,.page .stat-card,.page .task-card,
+.page .setting-card,.page .settings-card,.page .list-card,.page .item-card,
+.page .feature-card,.page .profile-card,.page .data-card,.page .modal,
+.page .dialog,.page .drawer,.page .sheet,.page .calendar,
+.page .calendar-wrap,.page .content-card,.page .box-card,
+.page .form-card,.page .empty-state,.page .notice,.page .toast,
+.page .task-item,.page .note-item,.page .record-item,.page .history-item,
+.page .habit-item,.page .goal-item,.page .schedule-item{
+  border:1px solid var(--nebula-glass-line)!important;
+  border-radius:var(--nebula-radius-xl)!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018)),
+    var(--nebula-glass-bg)!important;
+  box-shadow:var(--nebula-glass-shadow)!important;
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+}
+/* Common controls */
+button,.btn,.nav,.tab,.chip,.tag,.filter-btn,.action-btn,
+input,textarea,select,.input,.form-control,.search-box,
+[role="button"],[role="tab"]{
+  border-radius:var(--nebula-radius-md);
+}
+button,.btn,.tab,.chip,.tag,.filter-btn,.action-btn,[role="button"],[role="tab"]{
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+button,.btn,.tab,.chip,.filter-btn,.action-btn{
+  border:1px solid rgba(211,229,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+}
+button:not(:disabled):hover,.btn:not(:disabled):hover,.tab:hover,
+.chip:hover,.filter-btn:hover,.action-btn:hover,[role="button"]:hover{
+  border-color:rgba(207,226,255,.36);
+  box-shadow:0 8px 22px rgba(0,5,22,.16),inset 0 1px 0 rgba(255,255,255,.14);
+}
+button:not(:disabled):active,.btn:not(:disabled):active,.action-btn:active{
+  transform:scale(.985);
+}
+/* Glassy form fields */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,select,.input,.form-control,.search-box{
+  border:1px solid rgba(205,224,255,.20)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  color:inherit;
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+}
+input:focus,textarea:focus,select:focus,.input:focus,.form-control:focus{
+  outline:none;
+  border-color:rgba(166,199,255,.58)!important;
+  box-shadow:0 0 0 4px rgba(130,164,255,.10),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+/* Navigation and page headers */
+.navbar,.topbar,.bottom-nav,.sidebar,.sidebar-nav,.page-header,.header,
+.app-header,.toolbar,.tab-bar,.navigation{
+  border-color:rgba(211,229,255,.15)!important;
+  background:linear-gradient(135deg,rgba(24,39,64,.84),rgba(18,25,47,.80))!important;
+  box-shadow:0 10px 30px rgba(0,4,18,.16),inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(24px) saturate(155%);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+}
+.nav,.tab,.nav-item,.tab-item{
+  border-radius:var(--nebula-radius-pill)!important;
+}
+.nav.active,.tab.active,.nav-item.active,.tab-item.active,
+button.active,.btn.active,[aria-selected="true"]{
+  background:linear-gradient(135deg,rgba(105,183,225,.25),rgba(137,124,229,.24))!important;
+  border-color:rgba(198,220,255,.32)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 5px 18px rgba(76,111,194,.12);
+}
+/* Pills, badges, counters and small labels */
+.badge,.pill,.status,.counter,.label-chip,.category-tag,.mini-tag{
+  border-radius:var(--nebula-radius-pill)!important;
+  border:1px solid rgba(211,229,255,.15);
+  background:rgba(255,255,255,.075);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+}
+/* Modals and popovers */
+.modal,.dialog,.drawer,.sheet,[role="dialog"],.popover,.dropdown-menu{
+  border:1px solid rgba(211,229,255,.23)!important;
+  border-radius:28px!important;
+  background:linear-gradient(145deg,rgba(31,48,76,.94),rgba(17,25,47,.94))!important;
+  box-shadow:0 28px 85px rgba(0,3,16,.42),inset 0 1px 0 rgba(255,255,255,.17)!important;
+  backdrop-filter:blur(30px) saturate(165%);
+  -webkit-backdrop-filter:blur(30px) saturate(165%);
+}
+/* Scrollbars */
+*{scrollbar-color:rgba(161,190,238,.32) transparent;scrollbar-width:thin}
+*::-webkit-scrollbar{width:7px;height:7px}
+*::-webkit-scrollbar-thumb{border-radius:999px;background:rgba(161,190,238,.25)}
+*::-webkit-scrollbar-track{background:transparent}
+/* Universal roundness for common media and separators */
+img,.avatar,.icon-wrap,.app-icon,.cover,.thumbnail{border-radius:16px}
+hr,.divider,.separator{border-color:rgba(211,229,255,.12)!important}
+@media(max-width:620px){
+  :root{--nebula-radius-xl:21px;--nebula-radius-lg:17px;--nebula-radius-md:13px}
+  .modal,.dialog,.drawer,.sheet,[role="dialog"]{border-radius:23px!important}
+}
+/* Fallback for browsers without backdrop-filter */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .page .card,.page .panel,.page .section,.page .stat-card,.page .task-card,
+  .page .setting-card,.page .settings-card,.page .list-card,.page .item-card,
+  .page .feature-card,.page .profile-card,.page .data-card,.page .modal,
+  .page .dialog,.page .drawer,.page .sheet,.page .content-card,.page .form-card{
+    background:rgba(20,32,54,.96)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+
+
+<style id="nebula-10-17-swipe-navigation">
+/* NEBULA 10.18 · Horizontal navigation rail */
+.sidebar{
+  scroll-behavior:smooth;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.sidebar .nav{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  transition:color .24s ease,background .28s ease,border-color .28s ease,transform .24s ease,box-shadow .28s ease;
+}
+.sidebar .nav:before{
+  content:"";
+  position:absolute;inset:3px;
+  z-index:-1;border-radius:inherit;
+  background:linear-gradient(110deg,rgba(126,190,239,.20),rgba(157,132,239,.18));
+  opacity:0;transform:scale(.92);
+  transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.2,1);
+}
+.sidebar .nav.active:before{opacity:1;transform:scale(1)}
+.sidebar .nav.active{border-color:rgba(206,226,255,.28)!important}
+.sidebar .nav span{transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease}
+.sidebar .nav.active span{transform:scale(1.08);filter:drop-shadow(0 0 7px rgba(150,205,255,.45))}
+.content{touch-action:pan-y pinch-zoom}
+.content .page.swipe-enter-left{animation:nebulaSwipeInLeft .27s cubic-bezier(.2,.75,.25,1) both}
+.content .page.swipe-enter-right{animation:nebulaSwipeInRight .27s cubic-bezier(.2,.75,.25,1) both}
+@keyframes nebulaSwipeInLeft{
+  from{opacity:.55;transform:translateX(26px);filter:blur(2px)}
+  to{opacity:1;transform:translateX(0);filter:blur(0)}
+}
+@keyframes nebulaSwipeInRight{
+  from{opacity:.55;transform:translateX(-26px);filter:blur(2px)}
+  to{opacity:1;transform:translateX(0);filter:blur(0)}
+}
+@media(max-width:760px){
+  .sidebar{
+    display:flex;align-items:center;gap:7px;
+    width:100%;min-width:0;max-width:100%;
+    overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x pan-y;
+    scroll-behavior:smooth;
+    scroll-snap-type:x mandatory;
+    scrollbar-width:none;
+    padding:8px 10px;
+    border:1px solid rgba(211,229,255,.18);
+    background:linear-gradient(135deg,rgba(24,39,64,.84),rgba(18,25,47,.80));
+    backdrop-filter:blur(24px) saturate(155%);
+    -webkit-backdrop-filter:blur(24px) saturate(155%);
+  }
+  .sidebar::-webkit-scrollbar{display:none}
+  .sidebar .nav{scroll-snap-align:center;flex:0 0 auto;white-space:nowrap}
+  .sidebar .side-title{flex:0 0 auto}
+}
+.sidebar.nav-dragging{cursor:grabbing;user-select:none}
+.sidebar.nav-dragging .nav{pointer-events:none}
+/* Desktop trackpad / mouse-wheel horizontal navigation */
+@media(min-width:761px){
+  .sidebar{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+  .sidebar .nav,.sidebar .side-title{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .content .page.swipe-enter-left,.content .page.swipe-enter-right{animation:none}
+  .sidebar,.sidebar .nav,.sidebar .nav:before{scroll-behavior:auto;transition:none}
+}
+</style>
+
+
+
+<style id="nebula-10-19-responsive-overflow-fix">
+/* NEBULA 10.19 · Responsive overflow and collision fixes */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+.app,.layout,.content,.page{min-width:0;max-width:100%}
+.layout{grid-template-columns:minmax(0,226px) minmax(0,1fr)}
+.content,.page,.panel,.card,.home-columns,.home-welcome,.home-stats,
+.home-shortcuts,.task-row,.note-item,.model-hub-item,.ai-head,.ai-compose,
+.ai-meta,.form-grid,.tool-grid,.data-metrics{min-width:0}
+img,video,canvas,svg{max-width:100%;height:auto}
+input,select,textarea,button{max-width:100%;font:inherit}
+input,select,textarea{min-width:0}
+pre,code,.small,.muted,.url,.endpoint,.message,.msg{overflow-wrap:anywhere;word-break:break-word}
+table{max-width:100%;}
+.table-wrap,.table-container,.history-list,.log-list{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Keep grid/flex children from forcing the viewport wider than the screen. */
+.layout>* , .home-columns>* , .home-stats>* , .home-shortcuts>* ,
+.task-create>* , .task-toolbar>* , .form-grid>* , .tool-grid>* , .ai-head>* ,
+.ai-compose>* , .ai-meta>*{min-width:0}
+@media(max-width:760px){
+  .app{width:100%;max-width:100%;padding:9px 10px 22px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:10px}
+  .content{width:100%;min-width:0;overflow-x:clip}
+  .page{width:100%;max-width:100%;overflow-wrap:anywhere}
+  .sidebar{width:100%;max-width:100%;min-width:0}
+  .topbar{width:100%;min-width:0;gap:8px}
+  .topbar>div:first-child{min-width:0}
+  .logo{font-size:clamp(16px,4.5vw,21px);letter-spacing:clamp(1px,.6vw,3px)}
+  .clock{flex:0 0 auto;font-size:clamp(14px,4vw,19px)}
+  .home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-columns{grid-template-columns:minmax(0,1fr)}
+  .home-welcome{max-width:100%;overflow:hidden}
+  .panel,.card,.hero,.home-section{max-width:100%;min-width:0}
+  .task-create,.task-toolbar,.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .task-create input:first-child,.task-toolbar input{grid-column:1/-1}
+  .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ai-head,.ai-compose{flex-wrap:wrap}
+  .ai-head>* ,.ai-compose>*{min-width:0;max-width:100%}
+  .chatbox{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+  .msg{max-width:min(92%,100%);white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+  .app{padding-left:8px;padding-right:8px}
+  .home-stats,.home-shortcuts,.data-metrics,.tool-grid,.task-create,.task-toolbar,.form-grid{grid-template-columns:minmax(0,1fr)}
+  .task-create input:first-child,.task-toolbar input{grid-column:auto}
+  .ai-head{align-items:flex-start}
+  .ai-head-actions{flex-wrap:wrap;max-width:100%}
+  .model-select,.model-pill{max-width:100%;min-width:0}
+  .home-welcome h1{overflow-wrap:anywhere}
+}
+</style>
+
+
+<style id="nebula-10-20-header-modelhub-alignment">
+/* NEBULA 10.20 · header and model hub alignment */
+.topbar{align-items:center;min-width:0}
+.topbar>div:first-child{min-width:0;flex:1 1 auto}
+.logo{display:inline-flex;align-items:center;justify-content:flex-start;gap:0;max-width:100%;line-height:1.15;white-space:nowrap}
+.logo:before{flex:0 0 34px;vertical-align:middle;margin-right:10px}
+.logo span{display:inline-flex;align-items:center;line-height:1.2}
+.status{display:block;max-width:100%;width:max-content;margin:6px 0 0 44px;line-height:1.45;letter-spacing:clamp(0px,.35vw,1.5px);white-space:normal;overflow-wrap:anywhere}
+.clock{flex:0 0 auto;min-width:0}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+.section-head>div{flex:1 1 220px;min-width:0}
+.section-head h2,.section-head p{max-width:100%;overflow-wrap:anywhere}
+.section-head>.badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:48px;min-height:27px;padding:5px 11px;white-space:nowrap;line-height:1.2}
+.model-hub-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;max-width:100%}
+.model-hub-item>div{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.model-hub-item .badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;min-width:48px;min-height:26px;padding:5px 10px;line-height:1.2}
+@media(max-width:520px){
+ .topbar{align-items:center;gap:8px;padding:11px 12px}
+ .topbar>div:first-child{flex:1 1 0;min-width:0}
+ .logo{font-size:clamp(15px,4.2vw,19px);letter-spacing:clamp(.5px,.6vw,2px)}
+ .logo:before{flex-basis:29px;width:29px;height:29px;margin-right:7px;border-radius:10px;font-size:15px}
+ .logo span{font-size:10px;letter-spacing:0;margin-left:3px}
+ .status{margin:5px 0 0 36px;font-size:clamp(8px,2.45vw,10px);letter-spacing:0;line-height:1.35;max-width:100%}
+ .clock{font-size:clamp(13px,3.8vw,16px)}
+ .section-head{align-items:flex-start}
+ .section-head>div{flex-basis:100%}
+ .section-head>.badge{margin-top:1px}
+ .model-hub-item{align-items:center}
+}
+@media(max-width:360px){
+ .topbar{padding:9px 10px}
+ .logo{font-size:15px;letter-spacing:.4px}
+ .logo:before{flex-basis:26px;width:26px;height:26px;margin-right:6px}
+ .status{margin-left:32px;font-size:8px}
+ .clock{font-size:13px}
+}
+</style>
+
+
+<style id="nebula-10-21-header-home-fix">
+/* 10.21: keep the status line inside the header and center the brand glyph */
+.topbar{display:flex;align-items:center;gap:12px;min-width:0;overflow:hidden}
+.topbar>div:first-child{display:flex;flex:1 1 0;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;overflow:hidden}
+.logo{display:flex;align-items:center;justify-content:flex-start;min-width:0;max-width:100%;line-height:1;white-space:nowrap}
+.logo:before{display:inline-flex;flex:0 0 34px;width:34px;height:34px;align-items:center;justify-content:center;box-sizing:border-box;padding:0;margin:0 10px 0 0;line-height:1;font-family:Arial,sans-serif;font-size:17px;vertical-align:initial;transform:none}
+.logo span{display:inline-flex;align-items:center;line-height:1.2;min-width:0}
+.status{display:block;width:100%;max-width:100%;min-width:0;margin:6px 0 0;padding:0 4px 0 44px;box-sizing:border-box;line-height:1.35;letter-spacing:clamp(0px,.25vw,1px);font-size:clamp(8px,2.3vw,10px);white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.clock{flex:0 0 auto;min-width:0}
+@media(max-width:520px){
+ .topbar{gap:7px;padding:10px 11px}
+ .topbar>div:first-child{flex:1 1 0;width:0}
+ .logo{font-size:clamp(14px,4vw,18px);letter-spacing:clamp(.2px,.5vw,1.5px)}
+ .logo:before{flex-basis:29px;width:29px;height:29px;margin-right:7px;font-size:15px;border-radius:10px}
+ .logo span{font-size:9px;letter-spacing:0;margin-left:2px}
+ .status{padding-left:36px;margin-top:5px;font-size:8px;letter-spacing:0}
+ .clock{font-size:clamp(12px,3.6vw,15px)}
+}
+@media(max-width:360px){
+ .topbar{padding:8px 9px;gap:5px}
+ .logo{font-size:14px;letter-spacing:0}
+ .logo:before{flex-basis:26px;width:26px;height:26px;margin-right:6px;font-size:14px}
+ .logo span{font-size:8px}
+ .status{padding-left:32px;font-size:7.5px}
+ .clock{font-size:12px}
+}
+</style>
+
+<style id="nebula-10-22-status-pill">
+/* 10.22: compact, polished status chip beneath the brand */
+.topbar .status{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  width:auto;
+  max-width:calc(100% - 44px);
+  min-width:0;
+  margin:8px 0 0 44px;
+  padding:5px 10px;
+  box-sizing:border-box;
+  border:1px solid rgba(151,190,220,.18);
+  border-radius:999px;
+  background:linear-gradient(110deg,rgba(118,166,205,.10),rgba(126,119,194,.08));
+  color:rgba(207,220,236,.78);
+  font-size:10px;
+  font-weight:500;
+  line-height:1;
+  letter-spacing:.15px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.topbar .status:before{
+  content:"";
+  display:inline-block;
+  flex:0 0 6px;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#72d6b0;
+  box-shadow:0 0 8px rgba(114,214,176,.55);
+}
+@media(max-width:520px){
+  .topbar .status{
+    max-width:calc(100% - 36px);
+    margin:6px 0 0 36px;
+    padding:4px 8px;
+    gap:6px;
+    font-size:8.5px;
+  }
+}
+@media(max-width:360px){
+  .topbar .status{
+    max-width:calc(100% - 32px);
+    margin-left:32px;
+    padding:4px 7px;
+    font-size:8px;
+  }
+}
+</style>
+
+
+<style id="nebula-10-23-model-select-layout">
+/* 10.23: give the model picker enough room on narrow screens */
+.ai-head-actions{min-width:0;max-width:100%}
+.model-pill{min-width:0;max-width:100%}
+.model-select{box-sizing:border-box;min-width:0;width:210px;max-width:210px}
+@media(max-width:520px){
+  .ai-head{flex-wrap:wrap;align-items:center}
+  .ai-brand{flex:1 1 100%;width:100%}
+  .ai-head-actions{flex:1 1 100%;width:100%;justify-content:flex-end}
+  .model-pill{flex:1 1 auto;min-width:0;justify-content:flex-start}
+  .model-select{
+    flex:1 1 auto;
+    width:100%;
+    min-width:0;
+    max-width:none;
+    font-size:11px;
+    padding:8px 28px 8px 10px;
+    white-space:normal;
+  }
+}
+@media(max-width:360px){
+  .ai-head{padding:14px 12px}
+  .ai-head-actions{gap:6px}
+  .model-pill{gap:6px;padding:6px 8px}
+  .model-select{font-size:10px;padding:7px 24px 7px 8px}
+}
+</style>
+
+</head>
+<body>
+
+<div class="app">
+<header class="topbar">
+ <div>
+  <div class="logo">NEBULA<span> 10.29</span></div>
+  <div class="status">个人空间 · 自动保存</div>
+ </div>
+ <div class="clock"><div id="clock">00:00:00</div><small id="date"></small></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar" aria-label="主导航">
+ <div class="side-title">工作台</div>
+ <button class="nav active" data-page="home"><span>⌂</span> 首页</button>
+ <button class="nav" data-page="ai"><span>✦</span> 破晓晨冬</button>
+ <button class="nav" data-page="models"><span>◈</span> 模型中心</button>
+ <div class="side-title">功能</div>
+ <button class="nav" data-page="tasks"><span>☷</span> 任务</button>
+ <button class="nav" data-page="notes"><span>▤</span> 便签</button>
+ <button class="nav" data-page="focus"><span>◷</span> 专注计时</button>
+ <button class="nav" data-page="tools"><span>⌘</span> 实用工具</button>
+ <button class="nav" data-page="data"><span>⚙</span> 数据与设置</button>
+ <button class="nav" data-page="cloud"><span>☁</span> AI 连接诊断</button>
+</aside>
+
+<main class="content">
+
+<section class="page active" id="home">
+ <div class="home-welcome">
+  <div class="home-welcome-main"><div class="home-eyebrow">NEBULA WORKSPACE</div><h1 id="homeGreeting">欢迎回来</h1><p id="homeDateLine">今天也一步一步来。</p></div>
+  <div class="home-clock-wrap"><div id="homeClock" class="home-clock">00:00:00</div><div id="homeClockDate" class="home-clock-date">正在读取日期…</div></div>
+  <button class="btn home-new-task" onclick="go('ai')">破晓晨冬</button>
+ </div>
+ <div class="home-stats">
+  <div class="home-stat"><span>待完成任务</span><strong id="homePending">0</strong><small>保持进度，逐项完成</small></div>
+  <div class="home-stat"><span>今日到期</span><strong id="homeToday">0</strong><small>别忘了今天的安排</small></div>
+  <div class="home-stat"><span>已完成任务</span><strong id="homeDone">0</strong><small>每一步都算数</small></div>
+  <div class="home-stat"><span>便签记录</span><strong id="homeNotes">0</strong><small>想法随时记下来</small></div>
+ </div>
+ <div class="home-columns">
+  <section class="panel home-section"><div class="home-section-head"><div><h2>接下来要做</h2><p>优先关注未完成的事项</p></div><button class="text-btn" onclick="go('tasks')">全部任务 →</button></div><div id="homeTaskPreview" class="home-preview"></div></section>
+  <section class="panel home-section"><div class="home-section-head"><div><h2>最近便签</h2><p>快速回顾最近记录</p></div><button class="text-btn" onclick="go('notes')">查看全部 →</button></div><div id="homeNotePreview" class="home-preview"></div></section>
+ </div>
+
+</section>
+
+<section class="page" id="tasks">
+ <div class="section-title">任务管理 / TASKS</div>
+ <div class="panel">
+  <div class="task-create">
+   <input id="taskInput" placeholder="输入新的任务……" maxlength="120">
+   <select id="taskPriority" aria-label="任务优先级"><option value="normal">普通优先级</option><option value="high">高优先级</option><option value="low">低优先级</option></select>
+   <input id="taskDue" type="date" aria-label="截止日期">
+   <button class="btn" onclick="addTask()">添加任务</button>
+  </div>
+  <div class="task-toolbar">
+   <input id="taskSearch" placeholder="搜索任务…" oninput="renderTasks()">
+   <select id="taskFilter" onchange="renderTasks()"><option value="all">全部任务</option><option value="active">未完成</option><option value="done">已完成</option><option value="today">今天到期</option></select>
+   <select id="taskSort" onchange="renderTasks()"><option value="created">最近添加</option><option value="priority">优先级</option><option value="due">截止日期</option></select>
+  </div>
+  <div class="task-summary" id="taskSummary"></div>
+  <div id="taskList" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section class="page" id="notes">
+ <div class="section-title">便签 / NOTES</div>
+ <div class="panel">
+  <textarea id="noteInput" placeholder="记录你的想法、灵感和计划……" maxlength="10000"></textarea>
+  <div class="row" style="flex-wrap:wrap;margin-top:9px"><button class="btn" id="noteSaveButton" onclick="addNote()">保存便签</button><button class="btn secondary" onclick="document.getElementById('noteInput').value='';editingNoteId=null;document.getElementById('noteSaveButton').textContent='保存便签'">清空编辑框</button></div>
+  <input id="noteSearch" placeholder="搜索便签内容…" oninput="renderNotes()" style="margin-top:14px">
+  <div id="noteSummary" class="small" style="margin-top:8px"></div>
+  <div id="noteList" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section class="page" id="focus">
+ <div class="section-title">专注计时 / FOCUS TIMER</div>
+ <div class="panel timer">
+  <div class="small">专注模式 · POMODORO</div>
+  <div class="timer-number" id="timer">25:00</div>
+  <div class="small" id="timerStatus">准备开始</div>
+  <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:20px">
+   <button class="btn" id="timerStart" onclick="toggleTimer()">开始专注</button>
+   <button class="btn secondary" onclick="resetTimer()">重置</button>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:18px;flex-wrap:wrap">
+   <button class="btn secondary" onclick="setTimer(25)">专注 25 分钟</button>
+   <button class="btn secondary" onclick="setTimer(5)">短休 5 分钟</button>
+   <button class="btn secondary" onclick="setTimer(15)">长休 15 分钟</button>
+  </div>
+  <div class="row focus-custom"><label for="customMinutes" class="small">自定义时长（分钟）</label><input id="customMinutes" type="number" min="1" max="180" value="30"><button class="btn secondary" onclick="applyCustomTimer()">应用</button></div>
+  <div class="focus-stats"><div><b id="focusSessions">0</b><span>完成轮数</span></div><div><b id="focusMinutes">0</b><span>累计专注分钟</span></div><div><b id="focusStreak">0</b><span>今日轮数</span></div></div>
+ </div>
+</section>
+
+<section class="page" id="ai">
+ <div class="section-title">破晓晨冬 / AI COMPANION</div>
+ <div class="panel ai-shell">
+  <div class="ai-head">
+   <div class="ai-brand">
+    <div class="ai-mark">✦</div>
+    <div><div class="ai-title">破晓晨冬</div><div class="ai-subtitle">在线对话</div></div>
+   </div>
+   <div class="ai-head-actions"><div class="model-pill"><span class="model-dot" id="aiModelDot"></span><select id="aiModelSelect" class="model-select" aria-label="选择 AI 模型" onchange="changeAIModel(this.value)"><option value="gemma">Gemma 4 26B</option><option value="glm">GLM-4.7-Flash</option><option value="deepseek">DeepSeek-V4.1-Flash</option><option value="auto">自动选择</option></select></div><button class="icon-btn" onclick="newAIChat()" title="新建对话">＋</button></div>
+  </div>
+  <div class="ai-meta">
+   <div class="ai-meta-item"><div class="ai-meta-label">当前模型</div><div class="ai-meta-value" id="aiMetaModel">Gemma 4 26B</div></div>
+   <div class="ai-meta-item"><div class="ai-meta-label">推理服务</div><div class="ai-meta-value">Cloudflare Worker / Vision + Text</div></div>
+   <div class="ai-meta-item"><div class="ai-meta-label">连接状态</div><div class="ai-meta-value" id="aiStatus">等待连接</div></div>
+  </div>
+  <div class="chatbox" id="chatbox">
+   <div class="empty"><strong>✦ 破晓晨冬已就绪</strong>你好！我是 破晓晨冬。<br>你可以让我解释问题、整理计划，或一起探索新想法。</div>
+  </div>
+  <div class="ai-compose">
+   <div class="quick-prompts">
+    <button class="quick-prompt" onclick="useAIPrompt('帮我制定今天的计划')">✧ 制定今日计划</button>
+    <button class="quick-prompt" onclick="useAIPrompt('用简单易懂的方式解释一个复杂概念')">◇ 解释复杂概念</button>
+    <button class="quick-prompt" onclick="useAIPrompt('帮我分析一个想法，并提出改进建议')">⌘ 分析一个想法</button>
+   </div>
+   <div class="image-attach-row">
+    <input id="chatImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="handleChatImage(this)">
+    <button class="btn secondary image-attach-btn" type="button" onclick="document.getElementById('chatImageInput').click()">＋ 图片</button>
+    <span class="small" id="imageAttachHint">支持 JPG / PNG / WebP，单张图片</span>
+   </div>
+   <div class="image-preview-row" id="imagePreviewRow" hidden>
+    <img id="imagePreview" alt="待发送图片预览">
+    <div class="image-preview-meta"><b id="imagePreviewName">已选择图片</b><span class="small">发送后由视觉模型分析</span></div>
+    <button class="icon-btn" type="button" onclick="removeChatImage()" aria-label="移除图片">×</button>
+   </div>
+   <div class="chat-input">
+    <textarea id="chatInput" rows="1" placeholder="发送消息或上传图片给破晓晨冬……（Enter 发送，Shift + Enter 换行）"></textarea>
+    <button class="btn secondary stop-btn" id="stopButton" onclick="stopAI()" hidden>停止</button>
+    <button class="btn send-btn" id="sendButton" onclick="sendAI()">发送 ↗</button>
+   </div>
+   <div class="ai-footnote"><span id="aiLatency">流式输出已启用</span><span class="ai-foot-actions"><select id="chatHistorySelect" aria-label="历史对话" onchange="loadAIHistory(this.value)"><option value="">历史对话（0）</option></select><button class="text-btn" onclick="exportAIChat()">导出本次对话</button></span></div>
+  </div>
+  <div style="padding:0 15px 15px;text-align:right"><button class="btn secondary" onclick="clearAI()">清空对话记录</button></div>
+ </div>
+</section>
+
+<section class="page" id="models">
+ <div class="section-title">模型中心 / MODEL HUB</div>
+ <div class="panel" style="margin-bottom:14px">
+  <div class="section-head"><div><h2 style="margin:0">已接入模型</h2><p class="small">管理 NEBULA 可使用的模型配置。内置模型继续由现有 Worker 提供。</p></div><span class="badge">10.6</span></div>
+  <div id="modelHubList" class="stack" style="margin-top:14px"></div>
+ </div>
+ <div class="panel" style="margin-bottom:14px">
+  <h2 style="margin-top:0">添加 OpenAI 兼容接口</h2>
+  <p class="small" style="line-height:1.7">适用于提供 OpenAI 兼容 Chat Completions 接口的模型服务。请使用服务商官方 API 地址和模型 ID。</p>
+  <div class="form-grid">
+   <label>服务商 / 配置名称<input id="customModelName" placeholder="例如：我的模型服务"></label>
+   <label>模型 ID<input id="customModelId" placeholder="例如：provider-model-name"></label>
+   <label class="full">API Base URL<input id="customModelBase" type="url" placeholder="https://api.example.com/v1"></label>
+   <label class="full">API Key<input id="customModelKey" type="password" autocomplete="off" placeholder="粘贴服务商提供的 API Key"></label>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px;gap:8px"><button class="btn secondary" onclick="testCustomModelForm()">测试连接</button><button class="btn" onclick="addCustomModel()">保存模型</button></div>
+  <p id="modelHubStatus" class="small" aria-live="polite" style="margin-top:10px">配置仅保存在当前设备的浏览器本地。API Key 不会上传到 NEBULA Worker，但本地存储并非加密保险箱。</p>
+ </div>
+ <div class="panel">
+  <strong>安全与兼容性说明</strong>
+  <ul class="small" style="line-height:1.9;padding-left:20px">
+   <li>不要填写 Cloudflare、GitHub 等账户的管理 Token，只填写模型服务商专用 API Key。</li>
+   <li>部分服务商会限制浏览器跨域请求（CORS），连接测试可能因此失败；这不一定代表密钥错误。</li>
+   <li>模型服务可能产生费用。添加前先确认服务商的免费额度和计费规则，不要开启不熟悉的付费项目。</li>
+   <li>当前 10.6 首阶段先建立模型配置与连接测试；自定义模型接入聊天发送链路将在下一步完成，避免出现“保存成功但实际仍调用旧模型”的假象。</li>
+  </ul>
+ </div>
+</section>
+
+<section class="page" id="tools">
+ <div class="section-title">实用工具 / TOOLS</div>
+ <div class="grid tool-grid">
+  <div class="panel tool-card"><div class="tool-icon">⌗</div><strong>文本工具</strong><p class="small">统计字符、单词和行数，快速整理文本。</p><textarea id="textToolInput" placeholder="粘贴或输入文本…" oninput="updateTextStats()"></textarea><div class="tool-stats" id="textStats">0 字符 · 0 行</div><div class="row" style="flex-wrap:wrap"><button class="btn secondary" onclick="transformText('trim')">清理空行</button><button class="btn secondary" onclick="transformText('lines')">行首编号</button><button class="btn" onclick="copyTextTool()">复制文本</button></div></div>
+  <div class="panel tool-card"><div class="tool-icon">{ }</div><strong>JSON 检查器</strong><p class="small">格式化 JSON 并检查语法错误。</p><textarea id="jsonToolInput" placeholder='例如：{"name":"NEBULA","version":9}'></textarea><div class="tool-stats" id="jsonStatus">等待检查</div><div class="row" style="flex-wrap:wrap"><button class="btn" onclick="formatJSON()">格式化并检查</button><button class="btn secondary" onclick="copyJSON()">复制结果</button></div></div>
+  <div class="panel tool-card"><div class="tool-icon">◈</div><strong>计算器</strong><p class="small">支持括号、加减乘除、百分比和小数。仅计算数学表达式。</p><input id="calcInput" inputmode="decimal" placeholder="例如：(128 + 36) * 1.13" onkeydown="if(event.key==='Enter')calculate()"><div class="calc-result" id="calcResult">结果显示在这里</div><button class="btn" onclick="calculate()">计算</button></div>
+  <div class="panel tool-card"><div class="tool-icon">⇄</div><strong>单位换算</strong><p class="small">长度、质量和温度的常用单位换算。</p><div class="row"><input id="unitValue" type="number" value="1" step="any"><select id="unitType" onchange="updateUnitOptions()"><option value="length">长度</option><option value="weight">质量</option><option value="temperature">温度</option></select></div><div class="row" style="margin-top:8px"><select id="unitFrom"></select><span>→</span><select id="unitTo"></select></div><div class="calc-result" id="unitResult">1 公里 = 1000 米</div><button class="btn" onclick="convertUnit()">换算</button></div>
+ </div>
+ <div class="panel"><strong>快捷安全提醒</strong><p class="small" style="line-height:1.8">工具在本地浏览器运行，不会把输入的文本、JSON 或计算内容发送到 AI 服务。</p></div>
+</section>
+
+<section class="page" id="data">
+ <div class="section-title">数据与设置 / DATA & SETTINGS</div>
+ <div class="panel">
+  <strong>本地数据管理</strong>
+  <p class="small">任务、便签、经验和聊天记录保存在当前浏览器中。</p>
+  <div class="row" style="flex-wrap:wrap">
+   <button class="btn" onclick="exportData()">导出数据</button>
+   <button class="btn secondary" onclick="document.getElementById('importFile').click()">导入数据</button>
+   <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+  </div>
+  <div id="dataStatus" class="log">数据系统正常。</div>
+  <div class="data-metrics"><div><b id="dataTaskCount">0</b><span>任务</span></div><div><b id="dataNoteCount">0</b><span>便签</span></div><div><b id="dataChatCount">0</b><span>聊天消息</span></div><div><b id="dataStorage">—</b><span>本地存储</span></div></div>
+ </div>
+ <div class="panel">
+  <strong>系统信息</strong>
+  <div class="log">版本：NEBULA 10.5 VOICE EDITION</div>
+  <div class="log">运行模式：本地网页</div>
+  <div class="log">数据存储：浏览器本地存储</div>
+  <div class="log">AI 服务：Cloudflare Worker / Multi-model</div>
+  <div class="log">云端诊断：连接诊断</div>
+ </div>
+ <div class="panel"><strong>外观与偏好</strong><div class="settings-row"><label for="accentSelect">强调色</label><select id="accentSelect" onchange="setAccent(this.value)"><option value="blue">星云蓝</option><option value="purple">极光紫</option><option value="cyan">量子青</option><option value="green">生态绿</option></select></div><div class="settings-row"><label for="motionToggle">减少动态效果</label><input id="motionToggle" type="checkbox" style="width:20px" onchange="setReducedMotion(this.checked)"></div><div class="settings-row"><label for="soundToggle">计时完成提示音</label><input id="soundToggle" type="checkbox" style="width:20px" onchange="setSound(this.checked)"></div><div class="settings-row"><label for="compactToggle">紧凑界面</label><input id="compactToggle" type="checkbox" style="width:20px" onchange="setCompact(this.checked)"></div></div>
+ <div class="panel voice-panel">
+  <strong>语音中心 / VOICE STUDIO</strong>
+  <p class="small" style="line-height:1.8">免费本地朗读优先：直接使用手机或浏览器内置中文语音，不需要 API Key 或充值。填写云端 Worker 地址后，也可继续使用高质量云端语音。</p>
+  <div class="voice-grid" id="voiceGrid">
+   <button type="button" class="voice-choice" data-voice="warm" onclick="setVoicePreset('warm')"><b>温柔女声</b><small>Kore · 柔和、舒缓</small></button>
+   <button type="button" class="voice-choice" data-voice="bright" onclick="setVoicePreset('bright')"><b>活泼少女音</b><small>Leda · 明亮、轻快</small></button>
+   <button type="button" class="voice-choice" data-voice="mature" onclick="setVoicePreset('mature')"><b>沉稳成熟女声</b><small>Aoede · 从容、清晰</small></button>
+   <button type="button" class="voice-choice" data-voice="male" onclick="setVoicePreset('male')"><b>自然男声</b><small>Puck · 自然、有活力</small></button>
+  </div>
+  <div class="settings-row"><label for="voiceSpeed">朗读语速 <b id="voiceSpeedValue">1.00×</b></label><input id="voiceSpeed" type="range" min="0.8" max="1.2" step="0.05" value="1" style="max-width:180px" oninput="setVoiceSpeed(this.value)"></div>
+  <div class="settings-row"><label for="autoReadToggle">AI 回复后自动朗读</label><input id="autoReadToggle" type="checkbox" style="width:20px" onchange="setAutoRead(this.checked)"></div>
+  <div class="voice-endpoint"><label for="ttsApiUrl">可选：云端语音 Worker 地址</label><input id="ttsApiUrl" type="url" placeholder="部署语音 Worker 后粘贴 https://...workers.dev" onchange="setTTSApiUrl(this.value)"><small>单独部署语音 Worker，不会覆盖现有聊天 Worker。地址保存在本机设置中。</small></div>
+  <div class="row" style="flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="previewVoice()">试听当前音色</button><button class="btn secondary" onclick="stopAISpeech()">停止朗读</button></div>
+  <div id="voiceStatus" class="voice-status" role="status">请选择音色。未配置云端服务时，将自动使用免费本地朗读。</div>
+  <p class="small" style="line-height:1.8;margin-bottom:0">本地朗读由设备系统提供，不产生 API 调用费用；不同手机可选音色可能不同。云端语音可能产生额外费用。</p>
+ </div>
+ <div class="panel"><strong>维护工具</strong><p class="small">清理操作无法撤销。建议先导出备份。</p><div class="row" style="flex-wrap:wrap"><button class="btn secondary" onclick="clearLogs()">清理动态日志</button><button class="btn danger" onclick="resetAllData()">重置本地数据</button></div></div>
+</section>
+
+
+<section class="page" id="cloud">
+ <div class="section-title">AI 连接诊断 / CONNECTION CHECK</div>
+ <div class="hero" style="min-height:145px">
+  <div class="hero-tag">NEBULA CLOUD LINK</div>
+  <h1 style="font-size:23px;max-width:75%">破晓晨冬云端连接</h1>
+  <p>检测 Cloudflare Worker 与当前所选模型的连接状态。API Key 保存在 Worker 服务端，无需在页面填写。</p>
+ </div>
+ <div class="grid" style="margin-top:13px">
+  <div class="card"><div class="label">Worker 地址</div><div class="big" style="font-size:15px">已配置</div><div class="small">Cloudflare Worker</div></div>
+  <div class="card"><div class="label">模型服务</div><div class="big" style="font-size:15px">Workers AI</div><div class="small">服务端绑定 AI</div></div>
+  <div class="card"><div class="label">最近检测</div><div class="big" id="cloudLastStatus" style="font-size:15px">尚未检测</div><div class="small" id="cloudLastTime">等待手动检测</div></div>
+ </div>
+ <div class="panel">
+  <strong>连接诊断</strong>
+  <p class="small" style="line-height:1.8">运行一次真实请求，检查 Worker 是否可访问，以及 Workers AI 是否能正常返回内容。</p>
+  <div class="row" style="flex-wrap:wrap">
+   <button class="btn" id="cloudTestButton" onclick="testCloudConnection()">运行完整检测</button>
+   <button class="btn secondary" onclick="window.open('https://dash.cloudflare.com/','_blank')">打开 Cloudflare 控制台</button>
+  </div>
+  <div id="cloudResult" class="log" style="margin-top:14px">状态：尚未开始检测。</div>
+  <div id="cloudDetails" class="small" style="line-height:1.8;margin-top:8px">检测结果只显示在当前页面，不会保存任何密钥或管理令牌。</div>
+ </div>
+ <div class="panel">
+  <strong>密钥配置检查清单</strong>
+  <div class="task"><span>Workers AI 通过 Cloudflare 的 AI 绑定调用，无需单独的模型密钥</span></div>
+  <div class="task"><span>修改 Worker 代码后，确认已部署最新版本</span></div>
+  <div class="task"><span>不要把任何 API Key 或管理 Token 放进 HTML、GitHub 或聊天记录</span></div>
+ </div>
+ <div class="panel">
+  <strong>管理边界</strong>
+  <p class="small" style="line-height:1.9;margin-bottom:0">当前版本提供安全的状态检测与故障提示，不会请求 Cloudflare 账户管理权限。以后若要在页面内执行部署或修改 Worker，需要单独搭建受保护的服务端管理代理，不能把 Cloudflare API Token 放进浏览器。</p>
+ </div>
+</section>
+
+</main>
+</div>
+
+</div>
+
+<script>
+// ===============================
+// NEBULA 10.5 VOICE EDITION 核心配置
+// ===============================
+// Worker 地址已配置。Workers AI 通过 Cloudflare AI binding 调用。
+const API_URL="https://patient-bar-c355.mrdrre34.workers.dev/";
+
+// 本地数据
+const DB_KEY="nebula_v6_data";
+let db={tasks:[],notes:[],xp:0,logs:[],chat:[],chatHistory:[],focus:{sessions:0,minutes:0,days:{}}};
+let appSettings={accent:"blue",reducedMotion:false,sound:false,compact:false,aiModel:"gemma",voicePreset:"warm",voiceSpeed:1,autoRead:false,ttsApiUrl:""};
+try{const old=JSON.parse(localStorage.getItem(DB_KEY));if(old&&typeof old==="object")db={...db,...old};}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem("nebula_v8_settings"));if(saved)appSettings={...appSettings,...saved};}catch(e){}
+if(!["gemma","glm","deepseek","auto"].includes(appSettings.aiModel))appSettings.aiModel="gemma";
+if(!Array.isArray(db.chatHistory))db.chatHistory=[];
+if(!db.focus||typeof db.focus!=="object")db.focus={sessions:0,minutes:0,days:{}};
+if(!db.focus.days)db.focus.days={};
+
+function isPlainRecord(value){return !!value&&typeof value==="object"&&!Array.isArray(value);}
+function normalizeDatabase(source){
+ const src=isPlainRecord(source)?source:{};
+ const list=(value)=>Array.isArray(value)?value.filter(isPlainRecord):[];
+ const normalizeMessages=(value)=>list(value).map(m=>({
+  ...m,
+  role:m.role==="user"?"user":"ai",
+  text:String(m.text??m.content??"")
+ }));
+ const focus=isPlainRecord(src.focus)?src.focus:{};
+ const rawDays=isPlainRecord(focus.days)?focus.days:{};
+ const days={};
+ Object.entries(rawDays).forEach(([key,value])=>{
+  const n=Number(value);
+  if(Number.isFinite(n)&&n>=0)days[key]=n;
+ });
+ return {
+  ...src,
+  tasks:list(src.tasks).map(t=>({
+   ...t,id:t.id??(Date.now()+Math.random()),text:String(t.text??""),
+   done:!!t.done,priority:["high","normal","low"].includes(t.priority)?t.priority:"normal",
+   due:String(t.due??""),created:Number.isFinite(Number(t.created))?Number(t.created):Date.now(),
+   awarded:!!t.awarded
+  })).filter(t=>t.text.trim()),
+  notes:list(src.notes).map(n=>({
+   ...n,id:n.id??(Date.now()+Math.random()),text:String(n.text??""),
+   time:String(n.time??""),pinned:!!n.pinned
+  })).filter(n=>n.text.trim()),
+  xp:Number.isFinite(Number(src.xp))?Math.max(0,Number(src.xp)):0,
+  logs:list(src.logs).map(item=>({...item,text:String(item.text??""),time:String(item.time??"")})),
+  chat:normalizeMessages(src.chat),
+  chatHistory:list(src.chatHistory).map(h=>({
+   ...h,id:h.id??(Date.now()+Math.random()),title:String(h.title??"破晓晨冬对话"),
+   time:String(h.time??""),messages:normalizeMessages(h.messages)
+  })),
+  focus:{
+   sessions:Number.isFinite(Number(focus.sessions))?Math.max(0,Number(focus.sessions)):0,
+   minutes:Number.isFinite(Number(focus.minutes))?Math.max(0,Number(focus.minutes)):0,
+   days
+  }
+ };
+}
+db=normalizeDatabase(db);
+
+function save(){
+ try{localStorage.setItem(DB_KEY,JSON.stringify(db));document.getElementById("dataStatus").textContent="数据已自动保存 · "+new Date().toLocaleTimeString("zh-CN");}
+ catch(e){const el=document.getElementById("dataStatus");if(el)el.textContent="本地存储空间不足，请立即导出备份。";}
+ updateOverview();updateDataMetrics();renderHome();
+}
+
+function log(text){
+ db.logs.unshift({text,time:new Date().toLocaleString()});
+ db.logs=db.logs.slice(0,30);
+ save();
+ renderLogs();
+}
+
+function go(page){
+ const target=document.getElementById(page);if(!target)return;
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+ target.classList.add("active");
+ const nav=document.querySelector('.nav[data-page="'+page+'"]');if(nav)nav.classList.add("active");
+ if(page==="home")renderHome();
+ if(page==="models")renderModelHub();
+}
+document.querySelectorAll(".nav").forEach(b=>{b.onclick=()=>go(b.dataset.page);});
+window.go=go;
+
+// 时钟
+function updateClock(){
+ const d=new Date();
+ const time=d.toLocaleTimeString("zh-CN",{hour12:false});
+ const dateText=d.toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+ const topClock=document.getElementById("clock"),topDate=document.getElementById("date");
+ const homeClock=document.getElementById("homeClock"),homeDate=document.getElementById("homeClockDate");
+ if(topClock)topClock.textContent=time;
+ if(topDate)topDate.textContent=dateText;
+ if(homeClock)homeClock.textContent=time;
+ if(homeDate)homeDate.textContent=dateText;
+}
+updateClock();setInterval(updateClock,1000);
+
+// 等级和经验
+function addXP(n){ /* 兼容旧版数据；新版不再使用经验系统 */ }
+function updateOverview(){ /* 新版不再显示游戏化总览 */ }
+function renderLogs(){ /* 保留旧日志数据兼容性，不显示装饰性动态 */ }
+function localDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// 首页工作台：所有数据直接读取现有本地任务与便签，不创建第二份数据
+function renderHome(){
+ const el=id=>document.getElementById(id);const tasks=Array.isArray(db.tasks)?db.tasks:[];const notes=Array.isArray(db.notes)?db.notes:[];
+ const now=new Date();const today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ const pending=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done),todayTasks=pending.filter(t=>t.due===today);
+ const hour=now.getHours();const greeting=hour<6?"夜深了，注意休息":hour<12?"早上好，今天从容开始":hour<18?"下午好，继续稳步推进":"晚上好，整理一下今天的进度";
+ if(el("homeGreeting"))el("homeGreeting").textContent=greeting;
+ if(el("homeDateLine"))el("homeDateLine").textContent=now.toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"})+" · 今天也一步一步来。";
+ [["homePending",pending.length],["homeToday",todayTasks.length],["homeDone",done.length],["homeNotes",notes.length]].forEach(([id,v])=>{if(el(id))el(id).textContent=v;});
+ const taskBox=el("homeTaskPreview");if(taskBox){const list=pending.slice().sort((a,b)=>{if(a.due&&b.due)return a.due.localeCompare(b.due);if(a.due)return -1;if(b.due)return 1;const rank={high:0,normal:1,low:2};return (rank[a.priority]??1)-(rank[b.priority]??1);}).slice(0,5);
+ taskBox.replaceChildren();if(!list.length){const empty=document.createElement("div");empty.className="home-empty";empty.textContent="暂时没有待办任务，添加一项新任务吧。";taskBox.appendChild(empty);}else{list.forEach(t=>{const row=document.createElement("div");row.className="home-preview-row";const check=document.createElement("input");check.className="home-check";check.type="checkbox";check.setAttribute("aria-label","完成任务");check.addEventListener("change",()=>toggleTask(t.id));const main=document.createElement("div");main.className="preview-main";const title=document.createElement("b");title.textContent=t.text||"未命名任务";const meta=document.createElement("small");meta.textContent=(t.due?"截止："+t.due:"未设置截止日期")+" · "+(t.priority==="high"?"高优先级":t.priority==="low"?"低优先级":"普通优先级");main.append(title,meta);row.append(check,main);taskBox.appendChild(row);});}}
+ const noteBox=el("homeNotePreview");if(noteBox){const list=notes.slice(0,4);noteBox.innerHTML=list.length?list.map(n=>`<div class="home-preview-row"><div class="preview-main"><b>${escapeHTML((n.text||"").replace(/\s+/g," ").slice(0,62))}</b><small>${escapeHTML(n.time||n.updated||"便签")}${n.pinned?" · 已置顶":""}</small></div></div>`).join(""):'<div class="home-empty">还没有便签，随手记录一个想法吧。</div>';}
+}
+
+// 任务管理：支持优先级、截止日期、搜索、筛选和排序
+function addTask(){
+ const input=document.getElementById("taskInput"),text=input.value.trim();if(!text)return;
+ db.tasks.unshift({id:Date.now()+Math.random(),text,done:false,priority:document.getElementById("taskPriority").value||"normal",due:document.getElementById("taskDue").value||"",created:Date.now(),awarded:false});
+ input.value="";document.getElementById("taskDue").value="";save();renderTasks();log("新增任务："+text);
+}
+function toggleTask(id){
+ const t=db.tasks.find(x=>String(x.id)===String(id));if(!t)return;
+ const wasDone=!!t.done;t.done=!wasDone;
+ if(t.done&&!t.awarded){t.awarded=true;log("已完成任务："+t.text);}
+ save();renderTasks();
+}
+function deleteTask(id){db.tasks=db.tasks.filter(x=>String(x.id)!==String(id));save();renderTasks();}
+function editTask(id){const t=db.tasks.find(x=>String(x.id)===String(id));if(!t)return;const value=prompt("修改任务内容：",t.text);if(value===null)return;if(!value.trim())return alert("任务内容不能为空。");t.text=value.trim();save();renderTasks();}
+function renderTasks(){
+ const box=document.getElementById("taskList");if(!box)return;box.innerHTML="";
+ const q=(document.getElementById("taskSearch")?.value||"").trim().toLowerCase();const filter=document.getElementById("taskFilter")?.value||"all";const sort=document.getElementById("taskSort")?.value||"created";
+ let list=db.tasks.filter(t=>String(t.text||"").toLowerCase().includes(q));const today=localDateKey();
+ if(filter==="active")list=list.filter(t=>!t.done);if(filter==="done")list=list.filter(t=>t.done);if(filter==="today")list=list.filter(t=>t.due===today&&!t.done);
+ if(sort==="priority"){const rank={high:0,normal:1,low:2};list.sort((a,b)=>(rank[a.priority]??1)-(rank[b.priority]??1));}
+ if(sort==="due")list.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
+ const done=db.tasks.filter(t=>t.done).length;document.getElementById("taskSummary").textContent=`共 ${db.tasks.length} 项 · 已完成 ${done} 项 · 待处理 ${db.tasks.length-done} 项 · 当前显示 ${list.length} 项`;
+ if(!list.length){box.innerHTML='<div class="empty">没有匹配的任务。试试调整筛选条件，或添加一项新挑战。</div>';return;}
+ list.forEach(t=>{
+  const row=document.createElement("div");row.className="task-row"+(t.done?" done":"");
+  const check=document.createElement("input");check.type="checkbox";check.checked=!!t.done;check.setAttribute("aria-label","完成任务");check.onchange=()=>toggleTask(t.id);
+  const main=document.createElement("div");main.className="task-main";
+  const title=document.createElement("div");title.className="task-title";title.textContent=t.text;
+  const meta=document.createElement("div");meta.className="task-meta";meta.textContent=(t.due?"截止："+t.due+" · ":"")+(t.done?"已完成":"进行中");
+  const priority=document.createElement("span");priority.className="priority "+(t.priority||"normal");priority.textContent={high:"高优先级",low:"低优先级",normal:"普通"}[t.priority]||"普通";
+  main.append(title,meta);const actions=document.createElement("div");actions.className="task-actions";
+  const edit=document.createElement("button");edit.className="mini-btn";edit.textContent="编辑";edit.onclick=()=>editTask(t.id);
+  const del=document.createElement("button");del.className="mini-btn";del.textContent="删除";del.onclick=()=>{if(confirm("删除这项任务？"))deleteTask(t.id)};
+  actions.append(priority,edit,del);row.append(check,main,actions);box.appendChild(row);
+ });
+}
+
+// 便签：支持编辑、置顶与搜索
+let editingNoteId=null;
+function addNote(){
+ const input=document.getElementById("noteInput"),text=input.value.trim();if(!text)return;
+ if(editingNoteId!==null){const n=db.notes.find(x=>String(x.id)===String(editingNoteId));if(n){n.text=text;n.updated=new Date().toLocaleString();}editingNoteId=null;document.getElementById("noteSaveButton").textContent="保存便签";}
+ else{db.notes.unshift({id:Date.now()+Math.random(),text,time:new Date().toLocaleString(),pinned:false});addXP(2);log("保存了一条星际便签");}
+ input.value="";save();renderNotes();
+}
+function editNote(id){const n=db.notes.find(x=>String(x.id)===String(id));if(!n)return;editingNoteId=id;document.getElementById("noteInput").value=n.text;document.getElementById("noteSaveButton").textContent="保存修改";go("notes");document.getElementById("noteInput").focus();}
+function togglePinNote(id){const n=db.notes.find(x=>String(x.id)===String(id));if(!n)return;n.pinned=!n.pinned;save();renderNotes();}
+function deleteNote(id){if(!confirm("确定删除这条便签？"))return;db.notes=db.notes.filter(x=>String(x.id)!==String(id));save();renderNotes();}
+function renderNotes(){
+ const box=document.getElementById("noteList");if(!box)return;box.innerHTML="";const q=(document.getElementById("noteSearch")?.value||"").trim().toLowerCase();
+ let list=db.notes.filter(n=>String(n.text||"").toLowerCase().includes(q));list.sort((a,b)=>(Number(!!b.pinned)-Number(!!a.pinned)));
+ document.getElementById("noteSummary").textContent=`共 ${db.notes.length} 条便签 · 显示 ${list.length} 条 · 置顶 ${db.notes.filter(n=>n.pinned).length} 条`;
+ if(!list.length){box.innerHTML='<div class="empty">没有找到便签内容。</div>';return;}
+ list.forEach(n=>{
+  const item=document.createElement("div");item.className="note"+(n.pinned?" pinned":"");
+  const head=document.createElement("div");head.className="note-head";const date=document.createElement("span");date.className="small";date.textContent=n.updated?"更新于 "+n.updated:(n.time||"");const pin=document.createElement("span");pin.className="pin-label";pin.textContent=n.pinned?"✦ 已置顶":"";head.append(date,pin);
+  const content=document.createElement("div");content.textContent=n.text;content.style.whiteSpace="pre-wrap";
+  const actions=document.createElement("div");actions.className="note-actions";actions.style.marginTop="10px";
+  const edit=document.createElement("button");edit.className="mini-btn";edit.textContent="编辑";edit.onclick=()=>editNote(n.id);
+  const pinBtn=document.createElement("button");pinBtn.className="mini-btn";pinBtn.textContent=n.pinned?"取消置顶":"置顶";pinBtn.onclick=()=>togglePinNote(n.id);
+  const del=document.createElement("button");del.className="mini-btn";del.textContent="删除";del.onclick=()=>deleteNote(n.id);
+  actions.append(edit,pinBtn,del);item.append(head,content,actions);box.appendChild(item);
+ });
+}
+
+// 星球
+function scanPlanet(){
+ document.getElementById("scanState").textContent="扫描完成";
+ document.getElementById("planetLog").textContent="扫描报告：大气稳定，核心能量正常，发现未知信号。";
+ addXP(5);log("完成了一次星球扫描");
+}
+function jumpPlanet(){
+ document.getElementById("planetLog").textContent="跃迁完成：已抵达新的星域坐标。";
+ addXP(5);log("完成了一次星际跃迁");
+}
+
+// 专注计时：统计完成轮数与累计分钟
+let timerSeconds=1500,timerRunning=false,timerInterval=null,timerTarget=0,timerDurationMinutes=25;
+function updateTimer(){const m=Math.floor(timerSeconds/60),s=timerSeconds%60;document.getElementById("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+function setTimer(min){clearInterval(timerInterval);timerRunning=false;timerDurationMinutes=Math.max(1,Math.min(180,Number(min)||25));timerSeconds=timerDurationMinutes*60;document.getElementById("timerStart").textContent="开始专注";document.getElementById("timerStatus").textContent="准备开始";updateTimer();}
+function applyCustomTimer(){const n=Number(document.getElementById("customMinutes").value);if(!Number.isInteger(n)||n<1||n>180){alert("请输入 1 到 180 之间的整数分钟。");return;}setTimer(n);}
+function playTimerSound(){if(!appSettings.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=740;g.gain.value=.07;o.start();o.stop(c.currentTime+.35);o.onended=()=>c.close();}catch(e){}}
+function updateFocusStats(){if(!db.focus||typeof db.focus!=="object"||Array.isArray(db.focus))db.focus={sessions:0,minutes:0,days:{}};if(!db.focus.days||typeof db.focus.days!=="object"||Array.isArray(db.focus.days))db.focus.days={};const today=localDateKey();document.getElementById("focusSessions").textContent=Number(db.focus.sessions)||0;document.getElementById("focusMinutes").textContent=Number(db.focus.minutes)||0;document.getElementById("focusStreak").textContent=Number(db.focus.days[today])||0;}
+function toggleTimer(){
+ if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById("timerStart").textContent="继续专注";document.getElementById("timerStatus").textContent="已暂停";return;}
+ timerRunning=true;timerTarget=Date.now()+timerSeconds*1000;document.getElementById("timerStart").textContent="暂停";document.getElementById("timerStatus").textContent="专注进行中";
+ timerInterval=setInterval(()=>{timerSeconds=Math.max(0,Math.ceil((timerTarget-Date.now())/1000));updateTimer();if(timerSeconds<=0){clearInterval(timerInterval);timerRunning=false;document.getElementById("timerStart").textContent="开始专注";document.getElementById("timerStatus").textContent="本轮完成！";db.focus.sessions=(db.focus.sessions||0)+1;db.focus.minutes=(db.focus.minutes||0)+timerDurationMinutes;const today=localDateKey();db.focus.days[today]=(db.focus.days[today]||0)+1;addXP(15);log("完成一轮专注挑战");updateFocusStats();playTimerSound();alert("专注完成！休息一下吧。");}},250);
+}
+function resetTimer(){setTimer(timerDurationMinutes);}
+
+// AI 聊天：安全渲染 Markdown 子集，并提供复制消息
+function safeMarkdown(raw){
+ let h=escapeHTML(raw);
+ h=h.replace(/```([\s\S]*?)```/g,(_,c)=>'<pre><code>'+c.replace(/^\n|\n$/g,"")+'</code></pre>');
+ h=h.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
+ return h.split(/\n/).map(line=>/^\s*[-*]\s+/.test(line)?'• '+line.replace(/^\s*[-*]\s+/,""):line).join('<br>');
+}
+// ===== NEBULA 10.5 · 免费本地语音 + 可选云端 TTS =====
+let activeSpeechAudio=null,activeSpeechUrl=null,voiceRequestController=null;
+const VOICE_PRESETS={warm:{name:"温柔女声",voice:"Kore"},bright:{name:"活泼少女音",voice:"Leda"},mature:{name:"沉稳成熟女声",voice:"Aoede"},male:{name:"自然男声",voice:"Puck"}};
+function setVoicePreset(value){
+ if(!Object.prototype.hasOwnProperty.call(VOICE_PRESETS,value))value="warm";
+ appSettings.voicePreset=value;saveSettings();
+ document.querySelectorAll(".voice-choice").forEach(el=>el.classList.toggle("active",el.dataset.voice===value));
+ const status=document.getElementById("voiceStatus");if(status)status.textContent="当前音色："+VOICE_PRESETS[value].name+"。";
+}
+function setVoiceSpeed(value){
+ const n=Math.max(.8,Math.min(1.2,Number(value)||1));appSettings.voiceSpeed=n;saveSettings();
+ const slider=document.getElementById("voiceSpeed");if(slider)slider.value=String(n);
+ const label=document.getElementById("voiceSpeedValue");if(label)label.textContent=n.toFixed(2)+"×";
+ if(activeSpeechAudio)activeSpeechAudio.playbackRate=n;
+}
+function setAutoRead(value){appSettings.autoRead=!!value;saveSettings();}
+function setTTSApiUrl(value){
+ const v=String(value||"").trim();
+ if(v&&!/^https:\/\//i.test(v)){const el=document.getElementById("voiceStatus");if(el)el.textContent="语音 Worker 地址必须以 https:// 开头。";return;}
+ appSettings.ttsApiUrl=v.replace(/\/$/,"");saveSettings();
+ const status=document.getElementById("voiceStatus");if(status)status.textContent=v?"语音 Worker 地址已保存。":"尚未配置语音 Worker 地址。";
+}
+function stopAISpeech(){
+ if(voiceRequestController){voiceRequestController.abort();voiceRequestController=null;}
+ if(window.speechSynthesis)window.speechSynthesis.cancel();activeLocalUtterance=null;
+ if(activeSpeechAudio){activeSpeechAudio.pause();activeSpeechAudio.removeAttribute("src");activeSpeechAudio.load();activeSpeechAudio=null;}
+ if(activeSpeechUrl){URL.revokeObjectURL(activeSpeechUrl);activeSpeechUrl=null;}
+ const status=document.getElementById("voiceStatus");if(status)status.textContent="已停止朗读。";
+}
+function speakLocalAI(text){
+ const clean=String(text||"").trim().slice(0,4000);if(!clean)return;
+ const status=document.getElementById("voiceStatus");
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){if(status)status.textContent="当前浏览器不支持本地语音合成，请更换支持语音合成的浏览器。";return;}
+ stopAISpeech();
+ const utterance=new SpeechSynthesisUtterance(clean);
+ utterance.lang="zh-CN";utterance.rate=Number(appSettings.voiceSpeed)||1;
+ const preset=appSettings.voicePreset||"warm";
+ utterance.pitch=preset==="bright" ? 1.18 : preset==="mature" ? .88 : preset==="male" ? .82 : 1.02;
+ const voices=window.speechSynthesis.getVoices?window.speechSynthesis.getVoices():[];
+ const zhVoice=voices.find(v=>/^zh-CN/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang));
+ if(zhVoice)utterance.voice=zhVoice;
+ utterance.onstart=()=>{if(status)status.textContent="正在使用设备本地语音朗读 · 无需联网或 API 额度。";};
+ utterance.onend=()=>{if(status)status.textContent="本地朗读完成。";};
+ utterance.onerror=(event)=>{if(status)status.textContent="本地朗读暂不可用："+(event.error||"语音引擎错误");};
+ activeLocalUtterance=utterance;window.speechSynthesis.speak(utterance);
+}
+let activeLocalUtterance=null;
+async function speakAI(text){
+ const clean=String(text||"").trim().slice(0,4000);if(!clean)return;
+ const endpoint=String(appSettings.ttsApiUrl||"").trim();
+ const status=document.getElementById("voiceStatus");
+ if(!endpoint){speakLocalAI(clean);return;}
+ stopAISpeech();const controller=new AbortController();voiceRequestController=controller;
+ if(status)status.textContent="正在尝试云端语音……";
+ try{
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:clean,voice:appSettings.voicePreset||"warm"}),signal:controller.signal});
+  if(!response.ok){let message="HTTP "+response.status;try{const data=await response.json();message=data.error||message;}catch(e){}throw new Error(message);}
+  const type=response.headers.get("content-type")||"";
+  let blob;
+  if(type.includes("audio/")){blob=await response.blob();}
+  else{const data=await response.json();if(data.audioUrl){const r=await fetch(data.audioUrl,{signal:controller.signal});if(!r.ok)throw new Error("无法读取音频文件");blob=await r.blob();}else if(data.audio){const raw=atob(String(data.audio).replace(/^data:audio\/[^;]+;base64,/,""));const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);blob=new Blob([bytes],{type:data.mimeType||"audio/wav"});}else throw new Error(data.error||"语音服务未返回音频");}
+  if(!blob.size)throw new Error("返回的音频为空");
+  activeSpeechUrl=URL.createObjectURL(blob);activeSpeechAudio=new Audio(activeSpeechUrl);activeSpeechAudio.playbackRate=Number(appSettings.voiceSpeed)||1;
+  activeSpeechAudio.onended=()=>{if(activeSpeechUrl){URL.revokeObjectURL(activeSpeechUrl);activeSpeechUrl=null;}activeSpeechAudio=null;voiceRequestController=null;if(status)status.textContent="朗读完成。";};
+  await activeSpeechAudio.play();voiceRequestController=null;
+  if(status)status.textContent="正在朗读 · "+VOICE_PRESETS[appSettings.voicePreset||"warm"].name;
+ }catch(error){
+  voiceRequestController=null;
+  if(error.name==="AbortError")return;
+  if(status)status.textContent="云端语音暂不可用（"+String(error.message||error)+"），已切换到免费本地朗读。";
+  speakLocalAI(clean);
+ }
+}
+function previewVoice(){speakAI("你好，我是破晓晨冬。很高兴继续陪你使用 NEBULA。我们可以慢慢来，把每件事情都做好。<short pause>现在，你想先从哪里开始呢？");}
+function applyVoiceSettings(){
+ const auto=document.getElementById("autoReadToggle");if(auto)auto.checked=!!appSettings.autoRead;
+ const endpoint=document.getElementById("ttsApiUrl");if(endpoint)endpoint.value=appSettings.ttsApiUrl||"";
+ setVoicePreset(appSettings.voicePreset||"warm");setVoiceSpeed(appSettings.voiceSpeed||1);
+}
+
+function renderAI(){
+ const box=document.getElementById("chatbox");box.innerHTML="";
+ if(!db.chat.length){box.innerHTML='<div class="empty"><strong>✦ 破晓晨冬已就绪</strong>你好！我是 破晓晨冬。<br>你可以让我解释问题、整理计划，或一起探索新想法。</div>';return;}
+ db.chat.forEach((m,i)=>{
+  const wrap=document.createElement("div");wrap.className="msg-wrap "+(m.role==="user"?"user":"ai");
+  const div=document.createElement("div");div.className="msg "+(m.role==="user"?"user":"ai");
+  if(m.imageData){const img=document.createElement("img");img.className="msg-image";img.src=m.imageData;img.alt="用户上传的图片";div.appendChild(img);}
+  if(String(m.text||"")){const content=document.createElement("div");content.innerHTML=safeMarkdown(String(m.text||""));div.appendChild(content);}
+  const actions=document.createElement("div");actions.className="msg-actions";
+  if(String(m.text||"")){const copy=document.createElement("button");copy.textContent="复制";copy.onclick=()=>copyText(String(m.text||""));actions.append(copy);}
+  if(m.role!=="user"&&String(m.text||"").trim()){
+   const speak=document.createElement("button");speak.textContent="朗读";speak.onclick=()=>speakAI(String(m.text||""));actions.append(speak);
+   const stopSpeak=document.createElement("button");stopSpeak.textContent="停止朗读";stopSpeak.className="secondary";stopSpeak.onclick=()=>stopAISpeech();actions.append(stopSpeak);
+  }
+  if(m.role!=="user"&&i===db.chat.length-1&&!aiSending){const retry=document.createElement("button");retry.textContent="重新生成";retry.onclick=()=>regenerateAI();actions.append(retry);}
+  wrap.append(div);if(actions.childNodes.length)wrap.append(actions);box.appendChild(wrap);
+ });
+ box.scrollTop=box.scrollHeight;
+}
+function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{document.getElementById("aiLatency").textContent="已复制到剪贴板"}).catch(()=>fallbackCopy(text));}else fallbackCopy(text);}
+function fallbackCopy(text){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");document.getElementById("aiLatency").textContent="已复制到剪贴板";}catch(e){document.getElementById("aiLatency").textContent="复制失败，请长按文本复制";}t.remove();}
+function exportAIChat(){const blob=new Blob([db.chat.map(m=>(m.role==="user"?"你":"破晓晨冬")+"：\n"+m.text).join("\n\n")],{type:"text/plain;charset=utf-8"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="NEBULA-chat-"+localDateKey()+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function refreshAIHistory(){const sel=document.getElementById("chatHistorySelect");if(!sel)return;sel.innerHTML="";const first=new Option(`历史对话（${db.chatHistory.length}）`,"");sel.add(first);db.chatHistory.forEach((h,i)=>sel.add(new Option(`${h.title||"破晓晨冬对话"} · ${h.time||""}`,String(h.id??i))));}
+function archiveCurrentChat(){if(!db.chat.length)return;db.chatHistory.unshift({id:Date.now()+Math.random(),title:String(db.chat.find(m=>m.role==="user")?.text||"破晓晨冬对话").slice(0,32),time:new Date().toLocaleString(),messages:db.chat.map(m=>({...m}))});db.chatHistory=db.chatHistory.slice(0,30);}
+function newAIChat(){if(aiSending){alert("请先停止当前生成，再新建对话。");return;}archiveCurrentChat();db.chat=[];save();renderAI();refreshAIHistory();}
+function loadAIHistory(id){if(!id)return;if(aiSending){alert("请先停止当前生成。");document.getElementById("chatHistorySelect").value="";return;}const h=db.chatHistory.find(x=>String(x.id)===String(id));if(!h)return;archiveCurrentChat();db.chat=Array.isArray(h.messages)?h.messages.map(m=>({...m})):[];db.chatHistory=db.chatHistory.filter(x=>String(x.id)!==String(id));save();renderAI();refreshAIHistory();}
+function regenerateAI(){if(aiSending||db.chat.length<2)return;const last=db.chat[db.chat.length-1];if(last.role==="ai")db.chat.pop();const previous=db.chat[db.chat.length-1];if(previous&&previous.role==="user"){db.chat.pop();document.getElementById("chatInput").value=previous.text||"";if(previous.imageData){selectedChatImage=previous.imageData;showChatImagePreview("重新发送的图片");}save();sendAI();}}
+function useAIPrompt(value){const input=document.getElementById("chatInput");input.value=value;input.focus();}
+let aiSending=false,activeAIController=null,manualAIStop=false;
+const AI_MODEL_LABELS={gemma:"Gemma 4 26B",glm:"GLM-4.7-Flash",deepseek:"DeepSeek-V4.1-Flash",auto:"自动选择"};
+const CUSTOM_MODELS_KEY="nebula_v106_custom_models";
+let customModels=[];
+try{const savedModels=JSON.parse(localStorage.getItem(CUSTOM_MODELS_KEY)||"[]");if(Array.isArray(savedModels))customModels=savedModels.filter(x=>x&&x.id&&x.name&&x.model&&x.baseUrl);}catch(e){}
+function saveCustomModels(){try{localStorage.setItem(CUSTOM_MODELS_KEY,JSON.stringify(customModels));}catch(e){setModelHubStatus("保存失败：设备本地存储空间不足或不可用。","error");}}
+function setModelHubStatus(message,type){const el=document.getElementById("modelHubStatus");if(el){el.textContent=message;el.style.color=type==="error"?"var(--bad)":type==="success"?"var(--good)":"var(--muted)";}}
+function renderModelHub(){const box=document.getElementById("modelHubList");if(!box)return;const builtins=[{name:"Gemma 4 26B",desc:"Cloudflare Worker · 支持图片理解"},{name:"GLM-4.7-Flash",desc:"Cloudflare Worker · 文本模型"},{name:"DeepSeek-V4.1-Flash",desc:"现有 Worker 路由 · 文本模型"},{name:"自动选择",desc:"由现有 Worker 决定模型"}];box.innerHTML=builtins.map(x=>`<div class="model-hub-item"><div><strong>${escapeHTML(x.name)}</strong><div class="small">${escapeHTML(x.desc)}</div></div><span class="badge">内置</span></div>`).join("");if(!customModels.length){box.insertAdjacentHTML("beforeend",'<div class="small" style="padding:12px 2px">还没有自定义模型。可以在下方添加 OpenAI 兼容接口。</div>');return;}customModels.forEach(m=>{const row=document.createElement("div");row.className="model-hub-item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=m.name;const detail=document.createElement("div");detail.className="small";detail.textContent=m.model+" · "+m.baseUrl;info.append(title,detail);const del=document.createElement("button");del.className="btn secondary";del.textContent="删除";del.onclick=()=>deleteCustomModel(m.id);row.append(info,del);box.append(row);});}
+function readCustomModelForm(){const name=document.getElementById("customModelName").value.trim();const model=document.getElementById("customModelId").value.trim();let baseUrl=document.getElementById("customModelBase").value.trim().replace(/\/+$/,'');const key=document.getElementById("customModelKey").value.trim();if(!name||!model||!baseUrl||!key)throw new Error("请完整填写名称、模型 ID、API Base URL 和 API Key。");let u;try{u=new URL(baseUrl);}catch(e){throw new Error("API Base URL 格式不正确。");}if(u.protocol!=="https:")throw new Error("为保护 API Key，仅允许 HTTPS 接口地址。");return {id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,model,baseUrl,key};}
+async function testCustomModelConfig(config){setModelHubStatus("正在测试接口……");const url=config.baseUrl.replace(/\/+$/,'')+"/chat/completions";const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+config.key},body:JSON.stringify({model:config.model,messages:[{role:"user",content:"请只回复：NEBULA连接成功"}],max_tokens:24,stream:false})});const raw=await response.text();let data={};try{data=JSON.parse(raw);}catch(e){}if(!response.ok)throw new Error("HTTP "+response.status+"："+(data.error?.message||data.message||raw.slice(0,180)));const reply=data.choices?.[0]?.message?.content;if(!reply)throw new Error("接口有响应，但未找到标准 choices[0].message.content 字段。请确认服务商兼容 OpenAI Chat Completions。");return String(reply);}
+async function testCustomModelForm(){let config;try{config=readCustomModelForm();setModelHubStatus("正在测试接口……");const reply=await testCustomModelConfig(config);setModelHubStatus("连接测试成功。模型返回："+reply,"success");}catch(e){setModelHubStatus("测试失败："+e.message,"error");}}
+function addCustomModel(){try{const config=readCustomModelForm();if(customModels.some(m=>m.baseUrl===config.baseUrl&&m.model===config.model)){throw new Error("这个接口和模型 ID 已经添加过了。");}customModels.push(config);saveCustomModels();renderModelHub();setModelHubStatus("模型配置已保存在本机。注意：当前阶段尚未接入聊天发送链路。","success");document.getElementById("customModelKey").value="";}catch(e){setModelHubStatus(e.message,"error");}}
+function deleteCustomModel(id){if(!confirm("确定删除这条本地模型配置吗？"))return;customModels=customModels.filter(m=>m.id!==id);saveCustomModels();renderModelHub();setModelHubStatus("已删除本地模型配置。","success");}
+
+function updateAIModelUI(actual){
+ const selected=appSettings.aiModel||"gemma";
+ const custom=customModels.find(m=>m.id===selected);
+ const label=custom?custom.name:(actual&&AI_MODEL_LABELS[actual]?AI_MODEL_LABELS[actual]:(AI_MODEL_LABELS[selected]||AI_MODEL_LABELS.gemma));
+ const select=document.getElementById("aiModelSelect");if(select){const current=select.value;select.innerHTML="";Object.entries(AI_MODEL_LABELS).forEach(([id,name])=>select.add(new Option(name,id)));customModels.forEach(m=>select.add(new Option(m.name,m.id)));select.value=selected;if(!select.value)select.value="gemma";}
+ const meta=document.getElementById("aiMetaModel");if(meta)meta.textContent=label;
+ const dot=document.getElementById("aiModelDot");if(dot)dot.style.background="var(--good)";
+}
+function changeAIModel(value){if(!["gemma","glm","deepseek","auto"].includes(value)&&!customModels.some(m=>m.id===value))value="gemma";appSettings.aiModel=value;saveSettings();updateAIModelUI();const status=document.getElementById("aiStatus");if(status)status.textContent="模型已切换 · 下次发送生效";const latency=document.getElementById("aiLatency");if(latency)latency.textContent="当前选择："+(customModels.find(m=>m.id===value)?.name||AI_MODEL_LABELS[value]||value);}
+function stopAI(){if(activeAIController){manualAIStop=true;activeAIController.abort();document.getElementById("aiStatus").textContent="已停止生成";}}
+let selectedChatImage="";
+function showChatImagePreview(name){const row=document.getElementById("imagePreviewRow");document.getElementById("imagePreview").src=selectedChatImage;document.getElementById("imagePreviewName").textContent=name||"已选择图片";row.hidden=!selectedChatImage;}
+function removeChatImage(){selectedChatImage="";const input=document.getElementById("chatImageInput");if(input)input.value="";const row=document.getElementById("imagePreviewRow");if(row)row.hidden=true;}
+async function handleChatImage(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("目前仅支持 JPG、PNG 和 WebP 图片。");input.value="";return;}
+ if(file.size>10*1024*1024){alert("图片不能超过 10 MB。");input.value="";return;}
+ try{
+  const bitmap=await createImageBitmap(file);const maxSide=1280;const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  selectedChatImage=canvas.toDataURL("image/jpeg",0.82);
+  if(selectedChatImage.length>2800000)selectedChatImage=canvas.toDataURL("image/jpeg",0.68);
+  if(selectedChatImage.length>2800000)throw new Error("压缩后的图片仍然过大，请换一张更小的图片。");
+  showChatImagePreview(file.name);document.getElementById("imageAttachHint").textContent="图片已压缩 · 可发送";
+ }catch(error){selectedChatImage="";document.getElementById("imagePreviewRow").hidden=true;alert("图片处理失败："+String(error.message||error));input.value="";}
+}
+async function sendAI(){
+ if(aiSending)return;
+ const input=document.getElementById("chatInput");
+ const sendButton=document.getElementById("sendButton");
+ const text=input.value.trim();if(!text&&!selectedChatImage)return;
+ const imageData=selectedChatImage;
+ input.value="";removeChatImage();
+ if(imageData)db.chat.forEach(m=>{if(m.imageData)delete m.imageData;});
+ db.chat.push({role:"user",text,imageData:imageData||undefined});renderAI();save();
+ aiSending=true;manualAIStop=false;sendButton.disabled=true;sendButton.textContent="生成中…";document.getElementById("stopButton").hidden=false;
+ document.getElementById("aiStatus").textContent="破晓晨冬正在生成……";
+ let assistantMessage=null;
+ let aiResponseComplete=false;
+ let timeout=null;
+ const requestStarted=performance.now();
+ try{
+  const controller=new AbortController();activeAIController=controller;
+  timeout=setTimeout(()=>controller.abort(),90000);
+  const hasImageInChat=db.chat.some(m=>m.imageData);
+  const selectedId=hasImageInChat?"gemma":(appSettings.aiModel||"gemma");
+  const customConfig=selectedId.startsWith("custom_")?customModels.find(m=>m.id===selectedId):null;
+  if(selectedId.startsWith("custom_")&&!customConfig)throw new Error("当前自定义模型配置不存在，请到模型中心重新添加或切换模型。");
+  const requestMessages=(()=>{const list=db.chat.slice(-6).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text||"请分析这张图片。",image:m.imageData||undefined}));const latestImage=[...db.chat].reverse().find(m=>m.imageData)?.imageData;if(latestImage&&!list.some(m=>m.image)){const lastUser=[...list].reverse().find(m=>m.role==="user");if(lastUser)lastUser.image=latestImage;}return list;})();
+  const requestBody=customConfig?{model:customConfig.model,stream:false,messages:requestMessages.map(m=>({role:m.role,content:m.content}))}:{stream:true,model:selectedId,messages:requestMessages.map(m=>({role:m.role==="assistant"?"ai":"user",content:m.content,image:m.image}))};
+  const response=await fetch(customConfig?customConfig.baseUrl.replace(/\/+$/,'')+"/chat/completions":API_URL,{
+   method:"POST",
+   headers:customConfig?{"Content-Type":"application/json","Authorization":"Bearer "+customConfig.key}:{"Content-Type":"application/json"},
+   body:JSON.stringify(requestBody),
+   signal:controller.signal
+  });
+  if(!response.ok){
+   const raw=await response.text();let data={};
+   try{data=JSON.parse(raw);}catch(e){}
+   throw new Error(data.error||data.message||("请求失败，HTTP "+response.status));
+  }
+  const contentType=response.headers.get("content-type")||"";
+  if(!contentType.includes("text/event-stream")){
+   const data=await response.json();
+   const reply=data.reply||data.choices?.[0]?.message?.content;
+   if(!reply)throw new Error(data.error?.message||data.error||"模型接口没有返回可识别的回复内容。");
+   if(data.model&&!customConfig)updateAIModelUI(data.model);
+   assistantMessage={role:"ai",text:String(reply)};db.chat.push(assistantMessage);renderAI();
+  }else{
+   assistantMessage={role:"ai",text:""};db.chat.push(assistantMessage);renderAI();
+   const box=document.getElementById("chatbox");
+   const bubble=box.lastElementChild?.querySelector(".msg")||box.lastElementChild;
+   const reader=response.body.getReader();
+   const decoder=new TextDecoder();
+   let buffer="";
+   let received=false;
+   function handleFrame(frame){
+    for(const line of frame.split(/\r?\n/)){
+     if(!line.startsWith("data:"))continue;
+     const payload=line.slice(5).trim();if(!payload||payload==="[DONE]")continue;
+     let item;try{item=JSON.parse(payload);}catch(e){continue;}
+     if(item.error)throw new Error(item.error);
+     if(item.model){updateAIModelUI(item.model);}
+     if(typeof item.token==="string"&&item.token){
+      assistantMessage.text+=item.token;received=true;
+      bubble.textContent=assistantMessage.text;box.scrollTop=box.scrollHeight;
+     }
+    }
+   }
+   while(true){
+    const part=await reader.read();if(part.done)break;
+    buffer+=decoder.decode(part.value,{stream:true});
+    let split;
+    while((split=buffer.search(/\r?\n\r?\n/))!==-1){
+     const frame=buffer.slice(0,split);
+     const delimiter=buffer.slice(split).match(/^\r?\n\r?\n/)[0];
+     buffer=buffer.slice(split+delimiter.length);
+     handleFrame(frame);
+    }
+   }
+   buffer+=decoder.decode();if(buffer.trim())handleFrame(buffer);
+   if(!received)throw new Error("模型没有返回文字内容，请稍后重试。");
+  }
+  aiResponseComplete=true;
+  document.getElementById("aiStatus").textContent="已连接 · 正常响应";document.getElementById("aiModelDot").style.background="var(--good)";
+  document.getElementById("aiLatency").textContent="本次响应约 "+((performance.now()-requestStarted)/1000).toFixed(1)+" 秒 · 流式输出";
+ }catch(err){
+  const wasStopped=!!manualAIStop;
+  const reason=err.name==="AbortError"?(wasStopped?"已由你停止生成":"连接超时，请稍后重试"):err.message;
+  const message=(wasStopped?"生成已停止：":"连接失败：")+(reason==="Failed to fetch"?"网络或跨域连接失败，请检查 Worker 和网络。":reason);
+  if(assistantMessage){if(wasStopped){if(!assistantMessage.text)assistantMessage.text=message;}else if(assistantMessage.text){assistantMessage.text+="\n\n[连接中断] "+reason;}else assistantMessage.text=message;}
+  else{assistantMessage={role:"ai",text:message};db.chat.push(assistantMessage);}
+  document.getElementById("aiStatus").textContent=wasStopped?"生成已停止":"连接异常 · 请检查网络或服务";document.getElementById("aiModelDot").style.background=wasStopped?"var(--muted)":"var(--danger)";
+  document.getElementById("aiLatency").textContent=wasStopped?"已保留当前已生成内容":"本次请求未完成";
+ }finally{
+  if(timeout)clearTimeout(timeout);
+  aiSending=false;activeAIController=null;manualAIStop=false;sendButton.disabled=false;sendButton.textContent="发送";document.getElementById("stopButton").hidden=true;
+  save();renderAI();
+  if(aiResponseComplete&&appSettings.autoRead&&assistantMessage&&assistantMessage.text){setTimeout(()=>speakAI(assistantMessage.text),250);}
+ }
+}
+document.getElementById("taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")addTask();});
+document.getElementById("chatInput").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px";});
+document.getElementById("chatInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAI();}
+});
+function clearAI(){
+ if(!confirm("确定清空破晓晨冬对话记录？"))return;
+ db.chat=[];save();renderAI();
+}
+
+
+// 云端管理中心：只做安全的连通性检测，不读取或保存任何密钥
+let cloudTesting=false;
+async function testCloudConnection(){
+ if(cloudTesting)return;
+ const button=document.getElementById("cloudTestButton");
+ const result=document.getElementById("cloudResult");
+ const details=document.getElementById("cloudDetails");
+ const lastStatus=document.getElementById("cloudLastStatus");
+ const lastTime=document.getElementById("cloudLastTime");
+ cloudTesting=true;
+ button.disabled=true;
+ button.textContent="检测中…";
+ result.textContent="正在连接 Cloudflare Worker……";
+ details.textContent="正在发送一次最小化测试请求。";
+ lastStatus.textContent="检测中";
+ try{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
+  let response;
+  try{
+   response=await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:appSettings.aiModel||"gemma",messages:[{role:"user",content:"请只回复：NEBULA连接成功"}]}),
+    signal:controller.signal
+   });
+  }finally{clearTimeout(timeout);}
+  const raw=await response.text();
+  let data;
+  try{data=JSON.parse(raw);}catch(e){
+   throw new Error("Worker 有响应，但返回内容不是 JSON。请检查 Worker 的返回格式与部署版本。");
+  }
+  if(!response.ok){
+   const serverMessage=String(data.error||data.message||"").slice(0,240);
+   if(response.status===401||response.status===403){
+    throw new Error("服务端返回 HTTP "+response.status+"。请检查 Worker 权限、AI 绑定和部署状态。");
+   }
+   if(response.status>=500){
+    throw new Error("Worker 返回 HTTP "+response.status+"。请检查 Workers AI 绑定、账户用量或模型服务状态。"+(serverMessage?" 服务端提示："+serverMessage:""));
+   }
+   throw new Error("请求失败，HTTP "+response.status+(serverMessage?"："+serverMessage:""));
+  }
+  if(!data.reply)throw new Error("Worker 已响应，但缺少 reply 字段。请检查后端返回格式是否为 {reply: ...}。");
+  if(data.model)updateAIModelUI(data.model);
+  result.textContent="✓ 检测成功：Worker 可访问，所选模型已成功返回内容。";
+  details.textContent="实际模型："+(AI_MODEL_LABELS[data.model]||"Workers AI")+"\n回复："+String(data.reply).slice(0,180);
+  lastStatus.textContent="连接正常";
+  lastStatus.style.color="#69e6b1";
+  document.getElementById("aiStatus").textContent="破晓晨冬已响应 · Workers AI";
+  log("云端连接检测成功");
+ }catch(err){
+  let message=err.name==="AbortError"?"请求超时（25 秒）。请检查网络或 Worker 运行状态。":String(err.message||"未知错误");
+  if(message==="Failed to fetch"||message.includes("Load failed")){
+   message="无法读取 Worker 响应。请检查网络、Worker 地址与 CORS 设置；如果是跨域预检失败，需要检查 Worker 的 OPTIONS/CORS 处理。";
+  }
+  result.textContent="✕ 检测失败："+message;
+  details.textContent="请确认 Worker 已部署，并检查 AI 绑定是否存在。旧版 Secret 无需填写或发送给任何人。";
+  lastStatus.textContent="连接异常";
+  lastStatus.style.color="#ff9aab";
+  document.getElementById("aiStatus").textContent="连接异常 · 请检查网络或服务";
+  document.getElementById("aiLatency").textContent="本次请求未完成";
+ }finally{
+  cloudTesting=false;
+  button.disabled=false;
+  button.textContent="重新检测";
+  lastTime.textContent="检测时间："+new Date().toLocaleString("zh-CN");
+ }
+}
+
+// 数据导出与导入
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="NEBULA-backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ document.getElementById("dataStatus").textContent="数据备份文件已生成。";
+}
+function importData(event){
+ const input=event.target;
+ const file=input.files&&input.files[0];
+ if(!file)return;
+ const MAX_IMPORT_BYTES=10*1024*1024;
+ if(file.size>MAX_IMPORT_BYTES){
+  document.getElementById("dataStatus").textContent="备份文件超过10 MB，已取消导入。";
+  input.value="";return;
+ }
+ if(!confirm("导入会替换当前任务、便签、聊天和专注统计。建议先导出当前备份。确定继续吗？")){
+  input.value="";return;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result||""));
+   if(!isPlainRecord(data))throw new Error("备份根节点必须是JSON对象。");
+   const keys=["tasks","notes","xp","logs","chat","chatHistory","focus"];
+   if(!keys.some(key=>Object.prototype.hasOwnProperty.call(data,key)))throw new Error("未识别到NEBULA备份字段。");
+   ["tasks","notes","logs","chat","chatHistory"].forEach(key=>{
+    if(Object.prototype.hasOwnProperty.call(data,key)&&!Array.isArray(data[key]))throw new Error(key+"字段格式不正确。");
+   });
+   if(Object.prototype.hasOwnProperty.call(data,"focus")&&!isPlainRecord(data.focus))throw new Error("focus字段格式不正确。");
+   if(Object.prototype.hasOwnProperty.call(data,"xp")&&!Number.isFinite(Number(data.xp)))throw new Error("经验值字段格式不正确。");
+   db=normalizeDatabase(data);
+   save();renderTasks();renderNotes();renderAI();renderLogs();updateFocusStats();refreshAIHistory();
+   document.getElementById("dataStatus").textContent="数据导入成功 · 已完成结构检查。";
+  }catch(e){
+   document.getElementById("dataStatus").textContent="导入失败："+(e&&e.message?e.message:"文件格式不正确，原数据未更改。");
+  }finally{input.value="";}
+ };
+ reader.onerror=()=>{
+  document.getElementById("dataStatus").textContent="读取备份失败，请重新选择文件。";
+  input.value="";
+ };
+ reader.readAsText(file,"utf-8");
+}
+
+// 工具实验室
+function updateTextStats(){const v=document.getElementById("textToolInput").value;const chars=v.length,nonSpace=v.replace(/\s/g,"").length,lines=v?v.split(/\r?\n/).length:0;document.getElementById("textStats").textContent=`${chars} 字符（不含空白 ${nonSpace}） · ${lines} 行`}
+function transformText(mode){const el=document.getElementById("textToolInput");let lines=el.value.split(/\r?\n/);if(mode==="trim")el.value=lines.filter(x=>x.trim()).join("\n");if(mode==="lines")el.value=lines.map((x,i)=>(i+1)+". "+x).join("\n");updateTextStats();}
+function copyTextTool(){copyText(document.getElementById("textToolInput").value)}
+function formatJSON(){const el=document.getElementById("jsonToolInput"),status=document.getElementById("jsonStatus");try{el.value=JSON.stringify(JSON.parse(el.value),null,2);status.textContent="✓ JSON 格式正确";status.style.color="var(--good)";}catch(e){status.textContent="✕ JSON 格式错误："+e.message;status.style.color="var(--danger)";}}
+function copyJSON(){copyText(document.getElementById("jsonToolInput").value)}
+function calculate(){const raw=document.getElementById("calcInput").value.trim(),out=document.getElementById("calcResult");if(!raw){out.textContent="请输入表达式";return;}if(!/^[0-9+\-*/().%\s]+$/.test(raw)){out.textContent="仅支持数字和 + − × ÷ ( ) % 运算符";return;}try{const normalized=raw.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");const result=Function('"use strict";return ('+normalized+')')();if(typeof result!=="number"||!Number.isFinite(result))throw new Error();out.textContent=Number(result.toPrecision(12)).toLocaleString("zh-CN");}catch(e){out.textContent="表达式无效，请检查括号和运算符。";}}
+const unitSets={length:[['毫米','mm',.001],['厘米','cm',.01],['米','m',1],['公里','km',1000]],weight:[['克','g',1],['千克','kg',1000],['吨','t',1000000]],temperature:[['摄氏度','C'],['华氏度','F'],['开尔文','K']]};
+function updateUnitOptions(){const type=document.getElementById("unitType").value,from=document.getElementById("unitFrom"),to=document.getElementById("unitTo");from.innerHTML="";to.innerHTML="";unitSets[type].forEach((u,i)=>{from.add(new Option(u[0],i));to.add(new Option(u[0],i));});to.selectedIndex=Math.min(1,unitSets[type].length-1);}
+function convertUnit(){const type=document.getElementById("unitType").value,v=Number(document.getElementById("unitValue").value),a=unitSets[type][Number(document.getElementById("unitFrom").value)],b=unitSets[type][Number(document.getElementById("unitTo").value)];if(!Number.isFinite(v)){document.getElementById("unitResult").textContent="请输入有效数字";return;}let result;if(type==="temperature"){let c=a[1]==="C"?v:a[1]==="F"?(v-32)*5/9:v-273.15;result=b[1]==="C"?c:b[1]==="F"?c*9/5+32:c+273.15;}else result=v*a[2]/b[2];document.getElementById("unitResult").textContent=`${v} ${a[0]} = ${Number(result.toPrecision(10))} ${b[0]}`;}
+function setAccent(v){const map={blue:['#7892ff','#ad82ff','#66e4f7'],purple:['#b08aff','#e18bce','#8bcbff'],cyan:['#5edce8','#6f9eff','#8df0d0'],green:['#62d6a1','#8ccf7b','#75e5dc']};const c=map[v]||map.blue;document.documentElement.style.setProperty('--blue',c[0]);document.documentElement.style.setProperty('--purple',c[1]);document.documentElement.style.setProperty('--cyan',c[2]);appSettings.accent=v;saveSettings();}
+function setReducedMotion(v){document.body.classList.toggle("reduced-motion",v);appSettings.reducedMotion=v;saveSettings();}
+function setSound(v){appSettings.sound=v;saveSettings();}
+function setCompact(v){document.body.classList.toggle("compact",v);appSettings.compact=v;saveSettings();}
+function saveSettings(){try{localStorage.setItem("nebula_v8_settings",JSON.stringify(appSettings));}catch(e){}}
+function updateDataMetrics(){const ids={dataTaskCount:db.tasks.length,dataNoteCount:db.notes.length,dataChatCount:db.chat.length};Object.entries(ids).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.textContent=v;});const storage=document.getElementById("dataStorage");if(storage){try{const bytes=new Blob([localStorage.getItem(DB_KEY)||""]).size;storage.textContent=bytes>1024*1024?(bytes/1048576).toFixed(1)+" MB":Math.max(1,Math.round(bytes/1024))+" KB";}catch(e){storage.textContent="不可用";}}}
+function clearLogs(){if(!confirm("清理全部动态日志？任务、便签和聊天不会删除。"))return;db.logs=[];save();renderLogs();}
+function resetAllData(){if(!confirm("确定重置所有本地数据？任务、便签、经验和聊天记录都会删除，且无法恢复。请先导出备份。"))return;db={tasks:[],notes:[],xp:0,logs:[],chat:[],chatHistory:[],focus:{sessions:0,minutes:0,days:{}}};save();renderTasks();renderNotes();renderAI();renderLogs();updateFocusStats();document.getElementById("dataStatus").textContent="本地数据已重置。";}
+function applySettings(){document.getElementById("accentSelect").value=appSettings.accent;updateAIModelUI();document.getElementById("motionToggle").checked=!!appSettings.reducedMotion;document.getElementById("soundToggle").checked=!!appSettings.sound;document.getElementById("compactToggle").checked=!!appSettings.compact;setAccent(appSettings.accent);document.body.classList.toggle("reduced-motion",!!appSettings.reducedMotion);document.body.classList.toggle("compact",!!appSettings.compact);applyVoiceSettings();}
+
+// 初始化
+renderTasks();renderNotes();renderAI();renderLogs();updateOverview();go("home");renderHome();updateFocusStats();updateDataMetrics();updateUnitOptions();applySettings();refreshAIHistory();
+if(document.getElementById("modelHubList"))renderModelHub();
+</script>
+
+<script id="nebula-10-17-swipe-navigation-js">
+(function(){
+  const sidebar=document.querySelector('.sidebar');
+  const content=document.querySelector('.content');
+  if(!sidebar||!content)return;
+
+  function navItems(){
+    return Array.from(sidebar.querySelectorAll('.nav[data-page]'))
+      .filter(btn=>document.getElementById(btn.dataset.page));
+  }
+  function centerActive(){
+    const active=sidebar.querySelector('.nav.active');
+    if(!active)return;
+    const isMobile=window.matchMedia('(max-width:760px)').matches;
+    if(isMobile){
+      active.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+    }else{
+      active.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+    }
+  }
+  function animatePage(page,direction){
+    const target=document.getElementById(page);
+    if(!target)return;
+    target.classList.remove('swipe-enter-left','swipe-enter-right');
+    void target.offsetWidth;
+    target.classList.add(direction==='next'?'swipe-enter-left':'swipe-enter-right');
+    window.setTimeout(()=>target.classList.remove('swipe-enter-left','swipe-enter-right'),320);
+  }
+
+  // Keep the active navigation item visible after every navigation action.
+  document.querySelectorAll('.nav[data-page]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      requestAnimationFrame(centerActive);
+    },{passive:true});
+  });
+
+  // Swipe across the page content to move to the previous/next navigation page.
+  let startX=0,startY=0,startTime=0,tracking=false;
+  content.addEventListener('touchstart',event=>{
+    if(event.touches.length!==1)return;
+    const target=event.target;
+    if(target.closest('input,textarea,select,button,a,[contenteditable="true"],.chatbox,.chat-input,.modal,.dialog,.drawer,.sheet,[data-no-page-swipe]'))return;
+    const touch=event.touches[0];
+    startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
+  },{passive:true});
+
+  content.addEventListener('touchend',event=>{
+    if(!tracking)return;
+    tracking=false;
+    if(!event.changedTouches.length)return;
+    const touch=event.changedTouches[0];
+    const dx=touch.clientX-startX,dy=touch.clientY-startY;
+    const elapsed=Date.now()-startTime;
+    if(Math.abs(dx)<68||Math.abs(dx)<Math.abs(dy)*1.35||elapsed>750)return;
+
+    const items=navItems();
+    const current=document.querySelector('.page.active');
+    if(!current)return;
+    const index=items.findIndex(btn=>btn.dataset.page===current.id);
+    if(index<0)return;
+    const nextIndex=dx<0?index+1:index-1;
+    if(nextIndex<0||nextIndex>=items.length)return;
+
+    const nextPage=items[nextIndex].dataset.page;
+    const direction=dx<0?'next':'previous';
+    if(typeof window.go==='function')window.go(nextPage);
+    else items[nextIndex].click();
+    requestAnimationFrame(()=>{
+      animatePage(nextPage,direction);
+      centerActive();
+    });
+  },{passive:true});
+
+  // Allow horizontal navigation with a mouse wheel / trackpad when the rail overflows.
+  sidebar.addEventListener('wheel',event=>{
+    if(Math.abs(event.deltaY)>Math.abs(event.deltaX) && sidebar.scrollWidth>sidebar.clientWidth){
+      sidebar.scrollLeft+=event.deltaY;
+      event.preventDefault();
+    }
+  },{passive:false});
+
+  // Desktop click-and-drag scrolling; touch devices keep native swipe + momentum.
+  let dragging=false,dragStartX=0,dragScrollLeft=0,dragMoved=false;
+  sidebar.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='mouse'||event.button!==0)return;
+    dragging=true;dragMoved=false;dragStartX=event.clientX;dragScrollLeft=sidebar.scrollLeft;
+    sidebar.classList.add('nav-dragging');
+  });
+  sidebar.addEventListener('pointermove',event=>{
+    if(!dragging)return;
+    const dx=event.clientX-dragStartX;
+    if(Math.abs(dx)>5)dragMoved=true;
+    if(dragMoved){sidebar.scrollLeft=dragScrollLeft-dx;event.preventDefault();}
+  });
+  function endDrag(){if(!dragging)return;dragging=false;sidebar.classList.remove('nav-dragging');}
+  sidebar.addEventListener('pointerup',endDrag);
+  sidebar.addEventListener('pointercancel',endDrag);
+  sidebar.addEventListener('click',event=>{
+    if(dragMoved){event.preventDefault();event.stopPropagation();dragMoved=false;}
+  },true);
+
+  // Re-center the selected item on initial load and after viewport changes.
+  window.addEventListener('resize',()=>requestAnimationFrame(centerActive),{passive:true});
+  requestAnimationFrame(centerActive);
+})();
+</script>
+
+
+<style id="nebula-10-28-sliding-active-nav">
+/* Keep the existing navigation layout; animate only the active highlight. */
+.sidebar{position:sticky}
+.sidebar .nav{position:relative;z-index:1;background:transparent!important;box-shadow:none!important}
+.sidebar .nav.active{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.sidebar .nav:before,.sidebar .nav.active:before{opacity:0!important;transform:none!important}
+.sidebar .nav-active-indicator{
+  position:absolute;left:0;top:0;z-index:0;pointer-events:none;
+  border-radius:var(--nebula-radius-pill,12px);
+  background:linear-gradient(110deg,rgba(126,190,239,.20),rgba(157,132,239,.18));
+  border:1px solid rgba(206,226,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(76,111,194,.10);
+  transition:transform .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1),height .34s cubic-bezier(.2,.8,.2,1);
+  will-change:transform,width,height;
+}
+.sidebar .nav.active{color:#fff!important}
+.sidebar .nav:hover:not(.active){background:rgba(255,255,255,.035)!important}
+@media(prefers-reduced-motion:reduce){.sidebar .nav-active-indicator{transition:none}}
+
+.sidebar .nav-active-indicator{transition:transform .12s cubic-bezier(.2,.8,.2,1),width .12s ease,height .12s ease}
+.sidebar.nav-finger-dragging{user-select:none;-webkit-user-select:none}
+.sidebar.nav-finger-dragging .nav{ -webkit-tap-highlight-color:transparent }
+</style>
+<script id="nebula-10-29-finger-follow-nav-js">
+(function(){
+  const rail=document.querySelector('.sidebar');
+  if(!rail)return;
+  const indicator=rail.querySelector('.nav-active-indicator')||document.createElement('div');
+  indicator.className='nav-active-indicator';
+  indicator.setAttribute('aria-hidden','true');
+  if(!indicator.parentNode)rail.insertBefore(indicator,rail.firstChild);
+  const items=()=>Array.from(rail.querySelectorAll('.nav[data-page]'));
+  let dragging=false, moved=false, startX=0, startY=0, pointerId=null, candidate=null;
+  function place(item, instant=false){
+    if(!item)return;
+    const x=item.offsetLeft-rail.clientLeft;
+    const y=item.offsetTop-rail.clientTop;
+    if(instant)indicator.style.transition='none';
+    indicator.style.width=item.offsetWidth+'px';
+    indicator.style.height=item.offsetHeight+'px';
+    indicator.style.transform='translate3d('+x+'px,'+y+'px,0)';
+    if(instant){indicator.offsetHeight;indicator.style.transition='';}
+  }
+  function active(){place(rail.querySelector('.nav.active[data-page]'));}
+  function nearest(x,y){
+    let best=null, score=Infinity;
+    items().forEach(item=>{
+      const r=item.getBoundingClientRect();
+      const cx=Math.max(r.left,Math.min(x,r.right));
+      const cy=Math.max(r.top,Math.min(y,r.bottom));
+      const dx=x-cx,dy=y-cy, d=dx*dx+dy*dy;
+      if(d<score){score=d;best=item;}
+    });
+    return best;
+  }
+  rail.addEventListener('pointerdown',e=>{
+    const item=e.target.closest('.nav[data-page]');
+    if(!item||e.button!==0)return;
+    dragging=true;moved=false;candidate=item;pointerId=e.pointerId;
+    startX=e.clientX;startY=e.clientY;
+    place(item,true);
+  });
+  rail.addEventListener('pointermove',e=>{
+    if(!dragging||e.pointerId!==pointerId)return;
+    if(Math.hypot(e.clientX-startX,e.clientY-startY)>7)moved=true;
+    if(!moved)return;
+    candidate=nearest(e.clientX,e.clientY);
+    if(candidate)place(candidate);
+    if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  function finish(e){
+    if(!dragging||e.pointerId!==pointerId)return;
+    const shouldNavigate=moved&&candidate;
+    dragging=false;pointerId=null;
+    if(shouldNavigate){
+      window.__nebulaSuppressNavClickUntil=Date.now()+450;
+      if(typeof window.go==='function')window.go(candidate.dataset.page);
+      requestAnimationFrame(()=>requestAnimationFrame(active));
+    }else requestAnimationFrame(active);
+  }
+  rail.addEventListener('pointerup',finish);
+  rail.addEventListener('pointercancel',finish);
+  rail.addEventListener('click',e=>{
+    if(window.__nebulaSuppressNavClickUntil&&Date.now()<window.__nebulaSuppressNavClickUntil){
+      e.preventDefault();e.stopImmediatePropagation();window.__nebulaSuppressNavClickUntil=0;
+    }
+    requestAnimationFrame(()=>requestAnimationFrame(active));
+  },true);
+  const observer=new MutationObserver(active);
+  items().forEach(item=>observer.observe(item,{attributes:true,attributeFilter:['class']}));
+  window.addEventListener('resize',active,{passive:true});
+  rail.addEventListener('scroll',active,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(active);
+  requestAnimationFrame(()=>requestAnimationFrame(active));
+})();
+</script>
+
+</body>
+</html>
