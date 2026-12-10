@@ -1,11 +1,10 @@
-
-name: Build NEBULA 10.4 APK
+name: Build NEBULA 10.31 APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'NEBULA_10_4_CHAT_BOLD.html'
+      - 'NEBULA_10_31_LIQUID_LENS_NAV-v2.html'
       - '.github/workflows/android-build.yml'
 
 jobs:
@@ -29,14 +28,14 @@ jobs:
 
       - name: Create Android project
         run: |
-          test -f NEBULA_10_4_CHAT_BOLD.html
+          test -f NEBULA_10_31_LIQUID_LENS_NAV-v2.html
 
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/nebula/workspace
 
-          cp NEBULA_10_4_CHAT_BOLD.html app/src/main/assets/index.html
+          cp NEBULA_10_31_LIQUID_LENS_NAV-v2.html app/src/main/assets/index.html
 
-          cat > settings.gradle <<'EOF'
+          cat > settings.gradle <<'GRADLE_EOF'
           pluginManagement {
               repositories {
                   google()
@@ -53,15 +52,15 @@ jobs:
           }
           rootProject.name = "NEBULA"
           include(":app")
-          EOF
+          GRADLE_EOF
 
-          cat > build.gradle <<'EOF'
+          cat > build.gradle <<'GRADLE_EOF'
           plugins {
               id 'com.android.application' version '8.7.3' apply false
           }
-          EOF
+          GRADLE_EOF
 
-          cat > app/build.gradle <<'EOF'
+          cat > app/build.gradle <<'GRADLE_EOF'
           plugins {
               id 'com.android.application'
           }
@@ -74,37 +73,35 @@ jobs:
                   applicationId 'com.nebula.workspace'
                   minSdk 23
                   targetSdk 32
-                  versionCode 104
-                  versionName '10.4'
+                  versionCode 1031
+                  versionName '10.31'
               }
           }
-          EOF
+          GRADLE_EOF
 
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          cat > app/src/main/AndroidManifest.xml <<'MANIFEST_EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
 
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="NEBULA 10.4"
+                  android:label="NEBULA 10.31"
                   android:usesCleartextTraffic="true"
                   android:hardwareAccelerated="true">
 
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
-
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
-
                   </activity>
               </application>
           </manifest>
-          EOF
+          MANIFEST_EOF
 
-          cat > app/src/main/java/com/nebula/workspace/MainActivity.java <<'EOF'
+          cat > app/src/main/java/com/nebula/workspace/MainActivity.java <<'JAVA_EOF'
           package com.nebula.workspace;
 
           import android.app.Activity;
@@ -139,7 +136,7 @@ jobs:
                   webView.loadUrl("file:///android_asset/index.html");
               }
           }
-          EOF
+          JAVA_EOF
 
       - name: Build APK
         run: gradle --no-daemon assembleDebug
@@ -147,6 +144,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEBULA-10.4-Android-APK
+          name: NEBULA-10.31-Android-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
